@@ -913,75 +913,129 @@ function renderFb(){$('#stars').innerHTML=[1,2,3,4,5].map(n=>`<button data-a="st
   $('#fbTags').innerHTML=['Super quick','Easy to follow','Camera issues','Too many questions','Video was hard'].map(t=>`<button data-a="tag" data-v="${t}" class="${S.tags.has(t)?'on':''}">${t}</button>`).join('')}
 
 
-/* ---------- AI agent chat ---------- */
+/* ---------- AI agent chat (multilingual) ---------- */
 const sleep=ms=>new Promise(r=>later(r,ms));
 const CQR=document.createElement('div');CQR.className='qr';CQR.hidden=true;
-const YES=/\b(yes|yeah|yep|yup|haan|han|haa|ha|ji|correct|right|sure|confirm|confirmed|ok|okay)\b/i,NO=/\b(no|nope|nah|nahi|nahin|na|not)\b/i;
-function matchAns(q,txt){const t=String(txt||'').toLowerCase().trim();if(!t)return null;
-  if(!q||!q.k){if(NO.test(t))return 'No';if(YES.test(t))return 'Yes';return null}
-  if(q.k==='opt'){const f=q.o.find(o=>t.includes(o.toLowerCase()));if(f)return f;if(/daily|every ?day/.test(t))return 'Every day';if(/sometimes|occasion|rarely/.test(t))return 'Occasionally';if(/week/.test(t))return 'Weekly';if(/never|don.?t|\bno\b|nahi/.test(t))return 'No';return null}
-  if(/none|nothing|\bno\b|nahi/.test(t))return ['None of these'];
-  const f=q.o.filter(o=>o!=='None of these'&&t.includes(o.split(' ')[0].toLowerCase()));return f.length?f:null}
+const LC={English:'en',Hindi:'hi',Tamil:'ta'};
+const lcode=()=>LC[S.lang]||'en';
+const SRL={en:'en-IN',hi:'hi-IN',ta:'ta-IN'};
+const L={
+ en:{you:'You',tap:'Tap to speak',listen:'Listening… speak now',stat:'AI voice verification',ans:(a,n)=>`${a} of ${n} answered`,type:'Type your answer…',yes:'Yes',no:'No',done:'Done',cont:'Continue to video consent',
+  greet:n=>`Hello, I'm Frida! Welcome to your policy verification. I'll ask you ${n} quick questions. Answer by voice, or tap a reply.`,
+  confirm:nm=>`May I confirm that I'm speaking with ${nm}?`,handoff:'No problem. Please hand the phone to the policyholder.',confirm2:nm=>`Am I now speaking with ${nm}?`,
+  begin:"Thank you! Let's begin.",end:"That's everything, thank you! Next, please record a short video consent.",
+  sorryYn:"Sorry, I didn't catch that. Please say Yes or No.",sorryOpt:"Sorry, I didn't catch that. Please choose one of the options.",
+  multi:['Lung disease','Heart disease','Liver disease','Diabetes','Cancer','None of these'],opt:['No','Occasionally','Weekly','Every day']},
+ hi:{you:'आप',tap:'बोलने के लिए टैप करें',listen:'सुन रही हूँ… अब बोलें',stat:'AI वॉइस वेरिफिकेशन',ans:(a,n)=>`${n} में से ${a} जवाब`,type:'अपना जवाब लिखें…',yes:'हाँ',no:'नहीं',done:'हो गया',cont:'वीडियो कंसेंट पर जाएँ',
+  greet:n=>`नमस्ते, मैं फ्रिडा हूँ! आपकी पॉलिसी वेरिफिकेशन में आपका स्वागत है। मैं आपसे ${n} छोटे सवाल पूछूँगी। आप बोलकर या टैप करके जवाब दे सकते हैं।`,
+  confirm:nm=>`क्या मैं ${nm} से बात कर रही हूँ?`,handoff:'कोई बात नहीं। कृपया फ़ोन पॉलिसीधारक को दें।',confirm2:nm=>`क्या अब मैं ${nm} से बात कर रही हूँ?`,
+  begin:'धन्यवाद! चलिए शुरू करते हैं।',end:'बस इतना ही, धन्यवाद! अब कृपया एक छोटा वीडियो कंसेंट रिकॉर्ड करें।',
+  sorryYn:'माफ़ कीजिए, मैं समझ नहीं पाई। कृपया हाँ या नहीं बोलें।',sorryOpt:'माफ़ कीजिए, मैं समझ नहीं पाई। कृपया कोई एक विकल्प चुनें।',
+  multi:['फेफड़ों की बीमारी','दिल की बीमारी','लिवर की बीमारी','डायबिटीज़','कैंसर','इनमें से कोई नहीं'],opt:['नहीं','कभी-कभी','हर हफ़्ते','रोज़']},
+ ta:{you:'நீங்கள்',tap:'பேச தட்டவும்',listen:'கேட்கிறேன்… இப்போது பேசுங்கள்',stat:'AI குரல் சரிபார்ப்பு',ans:(a,n)=>`${n} இல் ${a} பதில்கள்`,type:'உங்கள் பதிலை தட்டச்சு செய்யவும்…',yes:'ஆம்',no:'இல்லை',done:'முடிந்தது',cont:'வீடியோ ஒப்புதலுக்குச் செல்லவும்',
+  greet:n=>`வணக்கம், நான் ஃப்ரிடா! உங்கள் பாலிசி சரிபார்ப்புக்கு வரவேற்கிறேன். நான் உங்களிடம் ${n} சிறிய கேள்விகளைக் கேட்பேன். குரல் மூலமோ அல்லது தட்டியோ பதிலளிக்கலாம்.`,
+  confirm:nm=>`நான் ${nm} அவர்களிடம் பேசுகிறேனா?`,handoff:'பரவாயில்லை. தயவுசெய்து போனை பாலிசிதாரரிடம் கொடுங்கள்.',confirm2:nm=>`இப்போது நான் ${nm} அவர்களிடம் பேசுகிறேனா?`,
+  begin:'நன்றி! தொடங்கலாம்.',end:'அவ்வளவுதான், நன்றி! அடுத்து, ஒரு சிறிய வீடியோ ஒப்புதலைப் பதிவு செய்யுங்கள்.',
+  sorryYn:'மன்னிக்கவும், எனக்குப் புரியவில்லை. தயவுசெய்து ஆம் அல்லது இல்லை என்று சொல்லுங்கள்.',sorryOpt:'மன்னிக்கவும், எனக்குப் புரியவில்லை. தயவுசெய்து ஒரு விருப்பத்தைத் தேர்ந்தெடுக்கவும்.',
+  multi:['நுரையீரல் நோய்','இதய நோய்','கல்லீரல் நோய்','நீரிழிவு','புற்றுநோய்','இவற்றில் எதுவும் இல்லை'],opt:['இல்லை','எப்போதாவது','வாரந்தோறும்','தினமும்']}
+};
+function LQT(i){const f=S.f,c=lcode(),pl=f.plan,pr='₹'+inr(f.prem),su='₹'+inr(f.sum),te=f.term,pp=f.ppt;
+ if(c==='hi')return[`क्या आप जानते हैं कि आप "${pl}" जीवन बीमा प्लान ले रहे हैं?`,`पॉलिसी की शर्तों के अनुसार, आपने ${pr} का वार्षिक प्रीमियम भरने की सहमति दी है। क्या आप इसकी पुष्टि करते हैं?`,`क्या आप जानते हैं कि आपकी पॉलिसी का सम एश्योर्ड, यानी मृत्यु लाभ, ${su} है?`,`क्या आप जानते हैं कि पॉलिसी की अवधि ${te} साल है और आप ${pp} साल तक प्रीमियम भरेंगे?`,'क्या आप जानते हैं कि समय पर प्रीमियम न भरने पर आपकी पॉलिसी लैप्स हो सकती है?','क्या आप जानते हैं कि इस पॉलिसी में केवल मृत्यु लाभ है, कोई मैच्योरिटी या सरेंडर लाभ नहीं है?','क्या आपको कभी कोई गंभीर बीमारी हुई है, या किसी गंभीर बीमारी के इलाज की सलाह दी गई है?','क्या पिछले छह महीनों में आपका वज़न 15 किलो या उससे ज़्यादा कम हुआ है?','क्या हाल ही में आपने कोई मेडिकल टेस्ट करवाया है, या आपको करवाने की सलाह दी गई है?','क्या आप धूम्रपान करते हैं?','क्या आप शराब पीते हैं?'][i];
+ if(c==='ta')return[`நீங்கள் "${pl}" ஆயுள் காப்பீட்டுத் திட்டத்தை வாங்குகிறீர்கள் என்பது உங்களுக்குத் தெரியுமா?`,`பாலிசி விதிமுறைகளின்படி, ஆண்டுக்கு ${pr} பிரீமியம் செலுத்த ஒப்புக்கொண்டுள்ளீர்கள். இதை உறுதிப்படுத்துகிறீர்களா?`,`உங்கள் பாலிசியின் உறுதித் தொகை, அதாவது இறப்பு நன்மை, ${su} என்பது உங்களுக்குத் தெரியுமா?`,`பாலிசி காலம் ${te} ஆண்டுகள், நீங்கள் ${pp} ஆண்டுகள் பிரீமியம் செலுத்துவீர்கள் என்பது உங்களுக்குத் தெரியுமா?`,'பிரீமியத்தை சரியான நேரத்தில் செலுத்தாவிட்டால் உங்கள் பாலிசி காலாவதியாகலாம் என்பது உங்களுக்குத் தெரியுமா?','இந்த பாலிசியில் இறப்பு நன்மை மட்டுமே உள்ளது, முதிர்வு அல்லது சரண்டர் நன்மை இல்லை என்பது உங்களுக்குத் தெரியுமா?','உங்களுக்கு எப்போதாவது கடுமையான நோய் இருந்ததா, அல்லது தீவிர மருத்துவ நிலைக்கு சிகிச்சை பெற அறிவுறுத்தப்பட்டீர்களா?','கடந்த ஆறு மாதங்களில் 15 கிலோ அல்லது அதற்கு மேல் எடை குறைந்துள்ளீர்களா?','சமீபத்தில் ஏதேனும் மருத்துவப் பரிசோதனை செய்தீர்களா, அல்லது செய்ய அறிவுறுத்தப்பட்டீர்களா?','நீங்கள் புகைபிடிப்பீர்களா?','நீங்கள் மது அருந்துவீர்களா?'][i];
+ return Q[i].t}
+/* a chat question: canonical values (stored) + labels in the chosen language */
+function CQ(i){const q=Q[i],t=L[lcode()];return{t:LQT(i),k:q.k,o:q.k?q.o:['Yes','No'],lb:q.k==='multi'?t.multi:q.k==='opt'?t.opt:[t.yes,t.no]}}
+const YNQ=text=>{const t=L[lcode()];return{t:text,o:['Yes','No'],lb:[t.yes,t.no]}};
+const labelOf=(q,v)=>{const i=q.o.indexOf(v);return i>=0?q.lb[i]:v};
+const YES_W=['yes','yeah','yep','yup','haan','han','haa','ji','correct','right','sure','confirm','okay','ok','हाँ','हां','हा','जी','सही','ठीक','बिल्कुल','ஆம்','ஆமாம்','ஆமா','சரி','உண்டு'],
+      NO_W=['no','nope','nah','nahi','nahin','not','never','नहीं','नही','ना','मत','இல்லை','வேண்டாம்','கிடையாது'];
+const tokens=t=>t.toLowerCase().replace(/[.,!?।"'“”]/g,' ').split(/\s+/).filter(Boolean);
+function matchAns(q,txt){const raw=String(txt||'').toLowerCase().trim();if(!raw)return null;const w=tokens(raw);
+  const has=list=>list.some(x=>w.includes(x)||(/[^\x00-\x7f]/.test(x)&&raw.includes(x)));
+  if(!q.k){if(has(NO_W))return 'No';if(has(YES_W))return 'Yes';return null}
+  const hit=q.o.filter((o,i)=>{const a=o.toLowerCase(),b=String(q.lb[i]).toLowerCase();return raw.includes(a.split(' ')[0])||raw.includes(b.split(' ')[0])});
+  if(q.k==='opt'){if(hit.length)return hit[0];if(/daily|every ?day|रोज़|रोज|தினமும்/.test(raw))return 'Every day';if(/week|हफ़्ते|हफ्ते|வாரம்/.test(raw))return 'Weekly';if(/sometimes|occasion|rarely|कभी|எப்போதாவது/.test(raw))return 'Occasionally';if(has(NO_W))return 'No';return null}
+  if(hit.includes('None of these')||/none|nothing|कोई नहीं|எதுவும்/.test(raw)||(has(NO_W)&&!hit.length))return ['None of these'];
+  const h=hit.filter(o=>o!=='None of these');return h.length?h:null}
 function cScroll(){const m=$('#cmsgs');m.scrollTop=m.scrollHeight}
 function addMsg(who,html){const d=document.createElement('div');d.className='m '+who;
   d.innerHTML=who==='ai'?`<span class="av2"><svg><use href="#i-ai"/></svg></span><div class="col"><p class="lb">AI Assistant · Frida <span class="eqs"><i></i><i></i><i></i></span></p><div class="bub">${html}</div></div>`
-    :`<span class="uav2">${S.photo?`<img alt="" src="${S.photo}">`:'<svg><use href="#i-user"/></svg>'}</span><div class="col"><p class="lb">You</p><div class="bub">${html}</div></div>`;
+    :`<span class="uav2">${S.photo?`<img alt="" src="${S.photo}">`:'<svg><use href="#i-user"/></svg>'}</span><div class="col"><p class="lb">${L[lcode()].you}</p><div class="bub">${html}</div></div>`;
   $('#cmsgs').appendChild(d);if(CQR.parentNode)$('#cmsgs').appendChild(CQR);cScroll();return d}
-const FEM=/female|veena|heera|neerja|kalpana|swara|isha|lekha|aditi|raveena|priya|samantha|karen|moira|tessa|fiona|victoria|zira|aria|jenny|sonia|libby|natasha|serena|susan|hazel|catherine|allison|ava|nicky|google uk english female|google us english/i,MALE=/\bmale\b|rishi|ravi|hemant|prabhat|daniel|alex|fred|david|mark|george|guy|ryan|thomas|aaron/i;
-let VOICE=null;function pickVoice(){try{const vs=speechSynthesis.getVoices();if(!vs.length)return;const en=vs.filter(v=>/^en|^hi/i.test(v.lang));const f=en.filter(v=>FEM.test(v.name)&&!/\bmale\b/i.test(v.name.replace(/female/i,'')));
-  VOICE=f.find(v=>/IN/i.test(v.lang))||f.find(v=>/GB|US|AU/i.test(v.lang))||f[0]||en.find(v=>!MALE.test(v.name))||null}catch(e){}}
-try{pickVoice();speechSynthesis.addEventListener&&speechSynthesis.addEventListener('voiceschanged',pickVoice)}catch(e){}
-function speak(t){return new Promise(res=>{if(!S.tts)return res();try{const u=new SpeechSynthesisUtterance(t);if(!VOICE)pickVoice();if(VOICE){u.voice=VOICE;u.lang=VOICE.lang}else u.lang='en-IN';u.pitch=1.15;u.rate=1;u.onend=res;u.onerror=res;speechSynthesis.cancel();speechSynthesis.speak(u);setTimeout(res,Math.min(15000,1500+t.length*80))}catch(e){res()}})}
+/* voice: female, full volume, in the chosen language */
+const FEM=/female|veena|heera|neerja|kalpana|swara|lekha|vani|pallavi|isha|aditi|raveena|priya|samantha|karen|moira|tessa|fiona|victoria|zira|aria|jenny|sonia|libby|natasha|serena|susan|hazel|catherine|allison|ava|nicky|google uk english female/i,MALE=/\bmale\b|rishi|ravi|hemant|prabhat|madhur|valluvar|daniel|alex|fred|david|mark|george|guy|ryan|thomas|aaron/i;
+function pickVoice(code){try{const vs=speechSynthesis.getVoices();if(!vs.length)return null;const pre=code==='hi'?/^hi/i:code==='ta'?/^ta/i:/^en/i;
+  const pool=vs.filter(v=>pre.test(v.lang));const fem=pool.filter(v=>FEM.test(v.name)&&!/\bmale\b/i.test(v.name.replace(/female/i,'')));
+  return fem.find(v=>/IN/i.test(v.lang))||fem[0]||pool.find(v=>/IN/i.test(v.lang)&&!MALE.test(v.name))||pool.find(v=>!MALE.test(v.name))||pool[0]||null}catch(e){return null}}
+try{speechSynthesis.getVoices();speechSynthesis.addEventListener&&speechSynthesis.addEventListener('voiceschanged',()=>{})}catch(e){}
+function speak(t){return new Promise(res=>{if(!S.tts)return res();try{micReset();const u=new SpeechSynthesisUtterance(t),c=lcode(),v=pickVoice(c);
+  if(v){u.voice=v;u.lang=v.lang}else u.lang=SRL[c];u.volume=1;u.pitch=1.1;u.rate=c==='en'?1:.95;u.onend=res;u.onerror=res;
+  speechSynthesis.cancel();speechSynthesis.resume&&speechSynthesis.resume();speechSynthesis.speak(u);setTimeout(res,Math.min(20000,2000+t.length*90))}catch(e){res()}})}
 async function aiSay(text,id){
-  CQR.hidden=true;const d=addMsg('ai','<span class="typing"><i></i><i></i><i></i></span>');d.classList.add('speaking');
+  CQR.hidden=true;S.lastAi=text;const d=addMsg('ai','<span class="typing"><i></i><i></i><i></i></span>');d.classList.add('speaking');
   await sleep(650);if(id!==S.chatId)return;const spP=speak(text);
   const b=d.querySelector('.bub'),w=text.split(' ');b.textContent='';
   for(let i=0;i<w.length;i++){b.textContent+=(i?' ':'')+w[i];if(i%3===0)cScroll();await sleep(55);if(id!==S.chatId)return}
   cScroll();await spP;if(id!==S.chatId)return;await sleep(200);d.classList.remove('speaking');
 }
-function showQR(q){const os=q.k?q.o:['Yes','No'];S.csel=[];
-  CQR.innerHTML=os.map(o=>`<button data-a="cAns" data-v="${esc(o)}">${esc(o)}</button>`).join('')+(q.k==='multi'?'<button class="go" data-a="cDone" disabled>Done</button>':'');
+function showQR(q){S.csel=[];const t=L[lcode()];
+  CQR.innerHTML=q.o.map((o,i)=>`<button data-a="cAns" data-v="${esc(o)}">${esc(q.lb[i])}</button>`).join('')+(q.k==='multi'?`<button class="go" data-a="cDone" disabled>${t.done}</button>`:'');
   CQR.hidden=false;$('#cmsgs').appendChild(CQR);cScroll()}
-async function ask(q,id){await aiSay(q.t,id);if(id!==S.chatId)return new Promise(()=>{});S.cq=q;showQR(q);later(()=>{if(S.cq===q&&id===S.chatId)micStart(true)},250);return new Promise(r=>S.cres=r)}
-function micReset(){try{S.srec&&S.srec.abort()}catch(e){}S.srec=null;const b=$('#micB');if(b)b.classList.remove('on');const t=$('#micT');if(t)t.textContent='Tap to speak'}
-function answer(val){if(!S.cres)return;const r=S.cres;S.cres=null;S.cq=null;CQR.hidden=true;micReset();
-  addMsg('me',esc(Array.isArray(val)?val.join(', '):val));vib(12);r(val)}
-function missed(txt){if(txt)addMsg('me',esc(txt));const q=S.cq,id=S.chatId;
-  aiSay(q&&q.k?"Sorry, I didn't catch that. Please choose one of the options.":"Sorry, I didn't catch that. Please say Yes or No.",id).then(()=>{if(id===S.chatId&&S.cq)showQR(S.cq)})}
-function cProg(n){$('#cProg').style.width=(n/Q.length*100)+'%';$('#cStat').textContent=n?`${n} of ${Q.length} answered`:'AI voice verification'}
+async function ask(q,id){await aiSay(q.t,id);if(id!==S.chatId)return new Promise(()=>{});S.cq=q;showQR(q);later(()=>{if(S.cq===q&&id===S.chatId)micStart(true)},300);return new Promise(r=>S.cres=r)}
+function micReset(){try{S.srec&&S.srec.abort()}catch(e){}S.srec=null;const b=$('#micB');if(b)b.classList.remove('on');const t=$('#micT');if(t)t.textContent=L[lcode()].tap}
+function answer(val){if(!S.cres)return;const q=S.cq,r=S.cres;S.cres=null;S.cq=null;CQR.hidden=true;micReset();
+  addMsg('me',esc(Array.isArray(val)?val.map(v=>labelOf(q,v)).join(', '):labelOf(q,val)));vib(12);r(val)}
+function missed(txt){if(txt)addMsg('me',esc(txt));const q=S.cq,id=S.chatId,t=L[lcode()];
+  aiSay(q&&q.k?t.sorryOpt:t.sorryYn,id).then(()=>{if(id===S.chatId&&S.cq){showQR(S.cq);later(()=>{if(S.cq===q)micStart(true)},300)}})}
+function cProg(n){$('#cProg').style.width=(n/Q.length*100)+'%';const t=L[lcode()];$('#cStat').textContent=n?t.ans(n,Q.length):t.stat}
 async function runChat(){
-  const id=S.chatId;$('#cmsgs').innerHTML='';CQR.hidden=true;if(!Q.length)buildQ();cProg(0);
+  const id=S.chatId,t=L[lcode()];$('#cmsgs').innerHTML='';CQR.hidden=true;if(!Q.length)buildQ();cProg(0);
+  $('#micT').textContent=t.tap;$('#cIn').placeholder=t.type;
+  if(!LC[S.lang])toast(`AI chat in ${S.lang} is coming soon. Using English for now.`);
   $('#cName').textContent=S.f.name||'Customer';$('#cAv').innerHTML=S.photo?`<img alt="" src="${S.photo}">`:'<svg width="22" height="22"><use href="#i-user"/></svg>';
-  await aiSay(`Hello, I'm Frida! Welcome to your policy verification. I'll ask you ${Q.length} quick questions. Answer by voice, or tap a reply.`,id);
-  let who=await ask({t:`May I confirm that I'm speaking with ${S.f.name||'the policyholder'}?`},id);
-  while(who==='No'&&id===S.chatId){await aiSay('No problem. Please hand the phone to the policyholder.',id);who=await ask({t:`Am I now speaking with ${S.f.name||'the policyholder'}?`},id)}
-  await aiSay("Thank you! Let's begin.",id);
-  for(let i=0;i<Q.length;i++){S.qi=i;const a=await ask(Q[i],id);S.ans[i]=a;cProg(i+1);await sleep(250)}
-  await aiSay("That's everything, thank you! Next, please record a short video consent.",id);if(id!==S.chatId)return;
-  CQR.innerHTML='<button class="go big" data-a="qSub">Continue to video consent</button>';CQR.hidden=false;$('#cmsgs').appendChild(CQR);cScroll();
+  const nm=S.f.name||'the policyholder';
+  await aiSay(t.greet(Q.length),id);
+  let who=await ask(YNQ(t.confirm(nm)),id);
+  while(who==='No'&&id===S.chatId){await aiSay(t.handoff,id);who=await ask(YNQ(t.confirm2(nm)),id)}
+  await aiSay(t.begin,id);
+  for(let i=0;i<Q.length;i++){S.qi=i;const a=await ask(CQ(i),id);S.ans[i]=a;cProg(i+1);await sleep(250)}
+  await aiSay(t.end,id);if(id!==S.chatId)return;
+  CQR.innerHTML=`<button class="go big" data-a="qSub">${t.cont}</button>`;CQR.hidden=false;$('#cmsgs').appendChild(CQR);cScroll();
 }
+/* mic: real speech recognition; a demo answer only where the mic can't run at all */
 function micStart(auto){
-  if(auto!==true)auto=false;
+  if(auto!==true)auto=false;const t=L[lcode()];
   const btn=$('#micB');if(btn.classList.contains('on')){if(!auto)micReset();return}
   if(!S.cq){if(!auto)toast('Wait for the next question');return}
-  btn.classList.add('on');$('#micT').textContent=auto?'Listening… speak now':'Listening…';if(!auto)vib(15);
-  let done=false;const q0=S.cq;
-  const finish=txt=>{if(done)return;done=true;btn.classList.remove('on');$('#micT').textContent='Tap to speak';if(S.cq!==q0)return;
-    if(txt===null){if(auto)return;const v=!q0.k?'Yes':q0.k==='multi'?['None of these']:q0.o[0];return answer(v)}
-    if(txt===''){if(!auto)toast("Didn't catch that, try again");return}
-    const v=matchAns(q0,txt);v?answer(v):missed(txt)};
-  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-  if(SR&&!S.demo){try{const r=new SR();r.lang=S.lang==='Hindi'?'hi-IN':'en-IN';r.interimResults=false;r.maxAlternatives=1;
-    let got=false;r.onresult=e=>{got=true;finish(e.results[0][0].transcript)};r.onerror=e=>finish(e.error==='no-speech'?'':null);r.onend=()=>{if(!got)setTimeout(()=>finish(''),200)};
-    r.start();S.srec=r;later(()=>{try{r.stop()}catch(e){}},7000);return}catch(e){}}
-  later(()=>finish(null),auto?6000:1700);
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;const live=SR&&!S.demo;
+  if(auto&&live&&S.autoBlocked)return; // phone needs a tap to start the mic
+  btn.classList.add('on');$('#micT').textContent=t.listen;if(!auto)vib(15);
+  let done=false,heard='';const q0=S.cq;
+  const finish=res=>{if(done)return;done=true;S.srec=null;btn.classList.remove('on');$('#micT').textContent=t.tap;if(S.cq!==q0)return;
+    if(res==='demo'){if(auto)return;return answer(!q0.k?'Yes':q0.k==='multi'?['None of these']:q0.o[0])}
+    if(res==='blocked'){if(auto){S.autoBlocked=true;return}toast('Microphone is blocked. Allow mic access in browser settings, or tap an answer.',1);return}
+    if(res==='network'){toast('Voice needs internet. Tap an answer instead.',1);return}
+    if(!res){if(!auto)toast("Didn't catch that. Tap the mic and try again.");return}
+    const v=matchAns(q0,res);v?answer(v):missed(res)};
+  if(!live){later(()=>finish('demo'),auto?6000:1700);return}
+  try{const r=new SR();r.lang=SRL[lcode()];r.continuous=false;r.interimResults=true;r.maxAlternatives=3;
+    r.onresult=e=>{let fin='',tmp='';for(let i=e.resultIndex;i<e.results.length;i++){const res=e.results[i];
+        let best=res[0].transcript;for(let k=0;k<res.length;k++){if(matchAns(q0,res[k].transcript)){best=res[k].transcript;break}}
+        if(res.isFinal)fin+=best;else tmp+=best}
+      heard=(fin||tmp).trim();if(heard)$('#micT').textContent='"'+heard+'"';
+      if(fin.trim()){try{r.stop()}catch(x){}finish(fin.trim())}};
+    r.onerror=e=>{const er=e.error||'';if(er==='aborted')return finish('aborted');
+      finish(/not-allowed|service-not-allowed|audio-capture/.test(er)?'blocked':er==='network'?'network':heard)};
+    r.onend=()=>setTimeout(()=>finish(heard),150);
+    S.srec=r;r.start();if(!auto)S.autoBlocked=false;later(()=>{if(S.srec===r){try{r.stop()}catch(x){}}},8000)}
+  catch(e){done=true;btn.classList.remove('on');$('#micT').textContent=t.tap;if(auto)S.autoBlocked=true;else toast('Voice input is not supported here. Tap an answer.',1)}
 }
 function cSend(){const i=$('#cIn'),t=i.value.trim();if(!t)return;if(!S.cq){toast('Wait for the next question');return}i.value='';const v=matchAns(S.cq,t);v?answer(v):missed(t)}
 $('#cIn').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();cSend()}});
 const FB0=$('#fbBox').innerHTML;
 function restart(){clearT();S.ans={};S.qi=0;S.review=false;S.fromReview=false;S.photo=null;S.blob=null;S.rating=0;S.tags.clear();$('#fbBox').innerHTML=FB0;S.stack=['create'];show('welcome');toast('Back at the start of the journey')}
 const ENTER={
-  chat(){runChat()},
+  chat(){if(S.stream){S.stream.getTracks().forEach(x=>x.stop());S.stream=null}S.autoBlocked=false;runChat()},
   instr(){const ai=S.mode==='ai';$('#iQb').textContent=ai?'Chat with our AI assistant':'Answer 11 questions';$('#iQs').textContent=ai?'Answer by voice or tap a reply':'Simple yes or no taps'},
   welcome(){$('#wQ').innerHTML='<svg><use href="#i-q"/></svg>'+(S.mode==='ai'?'AI voice chat':'11 questions');$('#wHi').textContent='Hi, '+(S.f.first||'there');$$('.lg').forEach(b=>b.classList.remove('sel'))},
   selfie:startSelfie,
@@ -1019,7 +1073,7 @@ const A={
   cDone:()=>{if(S.csel&&S.csel.length)answer(S.csel.slice())},
   mic:()=>micStart(false),cSend,
   kbd:()=>{const t=$('#ctype'),on=t.hidden;t.hidden=!on;$('#kbdB').classList.toggle('on',on);if(on)$('#cIn').focus()},
-  spk:()=>{S.tts=!S.tts;const b=$('#spkB');b.classList.toggle('on',S.tts);b.querySelector('use').setAttribute('href',S.tts?'#i-spk':'#i-mute');b.setAttribute('aria-label',S.tts?'Turn voice off':'Turn voice on');if(!S.tts){try{speechSynthesis.cancel()}catch(e){}}toast(S.tts?'Voice on':'Voice off')},
+  spk:()=>{S.tts=!S.tts;const b=$('#spkB');b.classList.toggle('on',S.tts);b.querySelector('use').setAttribute('href',S.tts?'#i-spk':'#i-mute');b.setAttribute('aria-label',S.tts?'Turn voice off':'Turn voice on');if(!S.tts){try{speechSynthesis.cancel()}catch(e){}}else if(S.lastAi){micReset();speak(S.lastAi).then(()=>{if(S.cq&&S.cur==='chat')micStart(true)})}toast(S.tts?'Voice on':'Voice off')},
   dStart,dStop,dRe:()=>{$('#s-declare').classList.remove('recmode','done');const v=$('#camD video');v.controls=false;v.muted=true;v.style.transform='';v.removeAttribute('src');if(S.stream){v.srcObject=S.stream;v.play().catch(()=>{})}$('#tlT').textContent='Read this aloud when recording starts';$$('#tele .w').forEach(w=>w.className='w');$('#tbd').scrollTop=0;ftD('ready')},
   dSub,dPrev,
   rate:()=>{if(!$('#stars'))$('#fbBox').innerHTML=FB0;renderFb();open('#ovFb')},
