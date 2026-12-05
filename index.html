@@ -398,9 +398,17 @@ main{position:relative;flex:1;overflow:hidden}
 @keyframes pl2{50%{opacity:.3}}
 .chips.over{position:absolute;bottom:10px;left:0;right:0}.chips.over span{background:rgba(6,16,40,.55);color:#fff;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}.chips.over span.ok{background:var(--green)}
 .tbd{padding-top:12px;scroll-behavior:smooth}
-#s-declare.recmode .cam.rect{height:22vh;min-height:130px;max-height:170px}
-#s-declare.recmode .chips.over{display:none}
-#s-declare.recmode .oval{height:84%}
+.pinfo{display:none}
+#s-declare.recmode .pin{display:flex;align-items:center;gap:14px}
+#s-declare.recmode .cam.rect{width:104px;height:104px;min-height:0;max-height:none;aspect-ratio:1/1;border-radius:22px;flex:none;margin:0;box-shadow:0 0 0 3px var(--red),0 12px 24px -12px rgba(10,35,87,.6)}
+#s-declare.recmode .chips.over,#s-declare.recmode .rec{display:none}
+#s-declare.recmode .oval{height:80%;border-width:2px}
+#s-declare.recmode .pinfo{display:flex;flex-direction:column;gap:2px}
+.pinfo b{display:flex;align-items:center;gap:8px;font-size:16px;color:var(--red);font-variant-numeric:tabular-nums}
+.pinfo b i{width:10px;height:10px;border-radius:50%;background:var(--red);animation:pl2 1s infinite}
+.pinfo small{font-size:13px;color:var(--mute)}
+#s-declare.recmode.done .pinfo b{color:var(--green)}#s-declare.recmode.done .pinfo b i{background:var(--green);animation:none}
+#s-declare.recmode.done .cam.rect{box-shadow:0 0 0 3px var(--green)}
 #s-declare.recmode .tx{font-size:22px;line-height:1.7}
 .rec.on{background:rgba(214,30,52,.85)}
 .tl{display:flex;align-items:center;gap:10px;margin-bottom:8px;font-size:15px}
@@ -423,6 +431,7 @@ main{position:relative;flex:1;overflow:hidden}
       <span class="rec" id="recB"><i></i>REC <b id="recT">00:00</b></span>
       <div class="chips over" id="chipsD"><span data-k="b"><svg><use href="#i-sun"/></svg>Light</span><span data-k="d"><svg><use href="#i-dist"/></svg>Distance</span><span data-k="c"><svg><use href="#i-face"/></svg>Face</span></div>
     </div>
+    <div class="pinfo"><b><i></i>Recording <span id="recT3">00:00</span></b><small>Keep your face inside the frame</small></div>
   </div>
   <div class="bd tbd" id="tbd">
     <div class="card">
@@ -590,6 +599,8 @@ textarea:focus{border-color:var(--blue);outline:0}
 #s-declare .pin{padding:28px 0}#s-declare .cam.rect{max-height:calc(100vh - 220px);width:100%}
 #s-declare .bd{padding:28px 0}#s-declare .ft{grid-column:1/-1;padding:14px 0 18px;background:transparent}
 #s-declare .ft .btn{max-width:420px;margin-left:auto}
+#s-declare.on.recmode{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;padding:0 max(24px,calc((100% - 760px)/2))}
+#s-declare.recmode .pin{padding:24px 0 0}#s-declare.recmode .bd{padding:16px 0 24px}#s-declare.recmode .tx{font-size:26px}
 }
 </style>
 <script>
@@ -775,7 +786,7 @@ function ftD(st){const f=$('#ftD');
   if(st==='rec')f.innerHTML='<button class="btn dng" data-a="dStop"><span class="dot"></span>Stop recording · <b id="recT2">00:00</b></button>';
   if(st==='done')f.innerHTML=`<p class="dsum"><svg width="18" height="18" style="color:var(--green)"><use href="#i-check"/></svg><span>Recorded <b>${mmss(S.secs)}</b> · ${(S.size/1048576).toFixed(1)} MB</span>${S.blob?'<button class="lnk" style="width:auto;margin-left:auto" data-a="dPrev">Preview</button>':''}</p><button class="btn gh" data-a="dRe">Re-record</button><button class="btn pri" data-a="dSub">Submit video</button>`}
 const mmss=s=>String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
-function startDeclare(){$('#s-declare').classList.remove('recmode');
+function startDeclare(){$('#s-declare').classList.remove('recmode','done');
   const f=S.f,cam=$('#camD');cam.dataset.c='';['b','d','c'].forEach(k=>chip('#chipsD',k,null));
   const txt=`I, ${f.name}, voluntarily opt for this policy with a sum insured of ₹${inr(f.sum)}, an annual premium of ₹${inr(f.prem)}, and a policy term of ${f.term} years. I confirm that the terms were explained to me and all information I have provided is correct.`;
   words=txt.split(' ');$('#tele').innerHTML=words.map((w,i)=>`<span class="w" id="w${i}">${esc(w)}</span>`).join(' ');
@@ -786,20 +797,20 @@ function startDeclare(){$('#s-declare').classList.remove('recmode');
     const t0=Date.now();const step=()=>{const el=Date.now()-t0,b=luma(v)>55||el>8000,d=el>700,c=el>1300;chip('#chipsD','b',b);chip('#chipsD','d',d);chip('#chipsD','c',c);
       if(b&&d&&c){cam.dataset.c='green';ftD('ready');toast('Looking good, you can record now')}else{cam.dataset.c='red';later(step,300)}};step()});
 }
-function dStart(){$('#s-declare').classList.add('recmode');
+function dStart(){$('#s-declare').classList.add('recmode');$('#s-declare').classList.remove('done');const pi=$('#s-declare .pinfo');pi.querySelector('b').innerHTML='<i></i>Recording <span id="recT3">00:00</span>';pi.querySelector('small').textContent='Keep your face inside the frame';
   S.secs=0;S.blob=null;S.chunks=[];$$('#tele .w').forEach(w=>w.className='w');$('#tbd').scrollTop=0;
   $('#recB').classList.add('on');$('#listen').classList.add('on');$('#tlT').textContent='Listening… read along clearly';ftD('rec');vib(30);
   const st=S.stream;
   if(st&&window.MediaRecorder){try{const mt=['video/mp4','video/webm;codecs=vp9,opus','video/webm'].find(m=>MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(m));
     S.rec=new MediaRecorder(st,mt?{mimeType:mt}:undefined);S.rec.ondataavailable=e=>{if(e.data&&e.data.size)S.chunks.push(e.data)};
     S.rec.onstop=()=>{if(!S.chunks.length)return;S.blob=new Blob(S.chunks,{type:S.rec.mimeType||'video/webm'});S.size=S.blob.size;if(S.cur==='declare'&&$('#ftD [data-a=dSub]'))ftD('done')};S.rec.start(500)}catch(e){S.rec=null}}
-  S.iv=setInterval(()=>{S.secs++;const m=mmss(S.secs);$('#recT').textContent=m;const b=$('#recT2');if(b)b.textContent=m},1000);
+  S.iv=setInterval(()=>{S.secs++;const m=mmss(S.secs);$('#recT').textContent=m;$('#recT3').textContent=m;const b=$('#recT2');if(b)b.textContent=m},1000);
   let i=0;const sc=$('#tbd');
   S.wiv=setInterval(()=>{if(i>0)$('#w'+(i-1)).className='w rd';if(i<words.length){const w=$('#w'+i);w.className='w on';
       const top=w.offsetTop-sc.clientHeight/2+40;sc.scrollTo({top:Math.max(0,top),behavior:'smooth'});i++}
     else{clearInterval(S.wiv);later(dStop,900)}},400);
 }
-function dStop(){
+function dStop(){$('#s-declare').classList.add('done');const pi=$('#s-declare .pinfo');if(pi){pi.querySelector('b').innerHTML='<i></i>Recorded <span id="recT3">'+mmss(Math.max(S.secs,1))+'</span>';pi.querySelector('small').textContent='Review or submit below'}
   clearInterval(S.iv);clearInterval(S.wiv);S.secs=Math.max(S.secs,1);
   $('#recB').classList.remove('on');$('#listen').classList.remove('on');$('#tlT').textContent='Done. Review or submit your video';
   $$('#tele .w').forEach(w=>{if(!w.classList.contains('rd'))w.classList.remove('on')});
@@ -856,7 +867,7 @@ const A={
   qprev:()=>{if(S.qi>0){S.qi--;renderQ(-1)}},
   qjump:b=>{S.review=false;S.fromReview=true;S.qi=+b.dataset.i;renderQ(1)},
   qSub:()=>go('declare'),
-  dStart,dStop,dRe:()=>{$('#s-declare').classList.remove('recmode');const v=$('#camD video');v.controls=false;v.muted=true;v.style.transform='';v.removeAttribute('src');if(S.stream){v.srcObject=S.stream;v.play().catch(()=>{})}$('#tlT').textContent='Read this aloud when recording starts';$$('#tele .w').forEach(w=>w.className='w');$('#tbd').scrollTop=0;ftD('ready')},
+  dStart,dStop,dRe:()=>{$('#s-declare').classList.remove('recmode','done');const v=$('#camD video');v.controls=false;v.muted=true;v.style.transform='';v.removeAttribute('src');if(S.stream){v.srcObject=S.stream;v.play().catch(()=>{})}$('#tlT').textContent='Read this aloud when recording starts';$$('#tele .w').forEach(w=>w.className='w');$('#tbd').scrollTop=0;ftD('ready')},
   dSub,dPrev,
   rate:()=>{if(!$('#stars'))$('#fbBox').innerHTML=FB0;renderFb();open('#ovFb')},
   star:b=>{S.rating=+b.dataset.v;vib(10);renderFb()},
