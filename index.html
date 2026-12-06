@@ -805,7 +805,7 @@ $$('.cam .demo').forEach(d=>d.innerHTML=AV);
 
 /* nav */
 function show(id){
-  clearT();S.chatId=(S.chatId||0)+1;S.cres=null;S.cq=null;try{speechSynthesis.cancel()}catch(e){}try{S.srec&&S.srec.abort()}catch(e){} if(S.cur==='declare'&&S.rec&&S.rec.state==='recording'){try{S.rec.stop()}catch(e){}}
+  clearT();S.chatId=(S.chatId||0)+1;S.cres=null;S.cq=null;try{speechSynthesis.cancel()}catch(e){}try{if(S.cur==='chat')stopSession()}catch(e){} if(S.cur==='declare'&&S.rec&&S.rec.state==='recording'){try{S.rec.stop()}catch(e){}}
   S.cur=id; const c=SC[id];
   $$('.scr').forEach(s=>s.classList.toggle('on',s.id==='s-'+id));
   $('#hT').textContent=c.t;$('#hS').textContent=c.s;$('#hBar').style.width=(c.p/7*100)+'%';
@@ -1034,21 +1034,21 @@ const LC={English:'en',Hindi:'hi',Tamil:'ta'};
 const lcode=()=>LC[S.lang]||'en';
 const SRL={en:'en-IN',hi:'hi-IN',ta:'ta-IN'};
 const L={
- en:{tapHint:'Tap the mic to answer',you:'You',tap:'Tap to speak',listen:'Listening… speak now',stat:'AI voice verification',ans:(a,n)=>`${a} of ${n} answered`,type:'Type your answer…',yes:'Yes',no:'No',done:'Done',cont:'Continue to video consent',
+ en:{speaking:'Frida is speaking…',tapHint:'Tap the mic to answer',you:'You',tap:'Tap to speak',listen:'Listening… speak now',stat:'AI voice verification',ans:(a,n)=>`${a} of ${n} answered`,type:'Type your answer…',yes:'Yes',no:'No',done:'Done',cont:'Continue to video consent',
   greet:n=>`Hello, I'm Frida! Welcome to your policy verification. I'll ask you ${n} quick questions. Answer by voice, or tap a reply.`,
   confirm:nm=>`May I confirm that I'm speaking with ${nm}?`,handoff:'No problem. Please hand the phone to the policyholder.',confirm2:nm=>`Am I now speaking with ${nm}?`,
   begin:"Thank you! Let's begin.",end:"That's everything, thank you! Next, please record a short video consent.",
   durQ:'For how long have you been smoking? Say or type the number of years or months.',yrs:'Years',mos:'Months',durSorry:'Sorry, please tell me a number, like 5 years.',
   sorryYn:"Sorry, I didn't catch that. Please say Yes or No.",sorryOpt:"Sorry, I didn't catch that. Please choose one of the options.",
   multi:['Lung disease','Heart disease','Liver disease','Diabetes','Cancer','None of these'],opt:['No','Occasionally','Weekly','Every day']},
- hi:{tapHint:'जवाब देने के लिए माइक टैप करें',you:'आप',tap:'बोलने के लिए टैप करें',listen:'सुन रही हूँ… अब बोलें',stat:'AI वॉइस वेरिफिकेशन',ans:(a,n)=>`${n} में से ${a} जवाब`,type:'अपना जवाब लिखें…',yes:'हाँ',no:'नहीं',done:'हो गया',cont:'वीडियो कंसेंट पर जाएँ',
+ hi:{speaking:'फ्रिडा बोल रही है…',tapHint:'जवाब देने के लिए माइक टैप करें',you:'आप',tap:'बोलने के लिए टैप करें',listen:'सुन रही हूँ… अब बोलें',stat:'AI वॉइस वेरिफिकेशन',ans:(a,n)=>`${n} में से ${a} जवाब`,type:'अपना जवाब लिखें…',yes:'हाँ',no:'नहीं',done:'हो गया',cont:'वीडियो कंसेंट पर जाएँ',
   greet:n=>`नमस्ते, मैं फ्रिडा हूँ! आपकी पॉलिसी वेरिफिकेशन में आपका स्वागत है। मैं आपसे ${n} छोटे सवाल पूछूँगी। आप बोलकर या टैप करके जवाब दे सकते हैं।`,
   confirm:nm=>`क्या मैं ${nm} से बात कर रही हूँ?`,handoff:'कोई बात नहीं। कृपया फ़ोन पॉलिसीधारक को दें।',confirm2:nm=>`क्या अब मैं ${nm} से बात कर रही हूँ?`,
   begin:'धन्यवाद! चलिए शुरू करते हैं।',end:'बस इतना ही, धन्यवाद! अब कृपया एक छोटा वीडियो कंसेंट रिकॉर्ड करें।',
   durQ:'आप कितने समय से धूम्रपान कर रहे हैं? साल या महीने की संख्या बोलें या लिखें।',yrs:'साल',mos:'महीने',durSorry:'माफ़ कीजिए, कृपया संख्या बताएँ, जैसे 5 साल।',
   sorryYn:'माफ़ कीजिए, मैं समझ नहीं पाई। कृपया हाँ या नहीं बोलें।',sorryOpt:'माफ़ कीजिए, मैं समझ नहीं पाई। कृपया कोई एक विकल्प चुनें।',
   multi:['फेफड़ों की बीमारी','दिल की बीमारी','लिवर की बीमारी','डायबिटीज़','कैंसर','इनमें से कोई नहीं'],opt:['नहीं','कभी-कभी','हर हफ़्ते','रोज़']},
- ta:{tapHint:'பதிலளிக்க மைக்கைத் தட்டவும்',you:'நீங்கள்',tap:'பேச தட்டவும்',listen:'கேட்கிறேன்… இப்போது பேசுங்கள்',stat:'AI குரல் சரிபார்ப்பு',ans:(a,n)=>`${n} இல் ${a} பதில்கள்`,type:'உங்கள் பதிலை தட்டச்சு செய்யவும்…',yes:'ஆம்',no:'இல்லை',done:'முடிந்தது',cont:'வீடியோ ஒப்புதலுக்குச் செல்லவும்',
+ ta:{speaking:'ஃப்ரிடா பேசுகிறார்…',tapHint:'பதிலளிக்க மைக்கைத் தட்டவும்',you:'நீங்கள்',tap:'பேச தட்டவும்',listen:'கேட்கிறேன்… இப்போது பேசுங்கள்',stat:'AI குரல் சரிபார்ப்பு',ans:(a,n)=>`${n} இல் ${a} பதில்கள்`,type:'உங்கள் பதிலை தட்டச்சு செய்யவும்…',yes:'ஆம்',no:'இல்லை',done:'முடிந்தது',cont:'வீடியோ ஒப்புதலுக்குச் செல்லவும்',
   greet:n=>`வணக்கம், நான் ஃப்ரிடா! உங்கள் பாலிசி சரிபார்ப்புக்கு வரவேற்கிறேன். நான் உங்களிடம் ${n} சிறிய கேள்விகளைக் கேட்பேன். குரல் மூலமோ அல்லது தட்டியோ பதிலளிக்கலாம்.`,
   confirm:nm=>`நான் ${nm} அவர்களிடம் பேசுகிறேனா?`,handoff:'பரவாயில்லை. தயவுசெய்து போனை பாலிசிதாரரிடம் கொடுங்கள்.',confirm2:nm=>`இப்போது நான் ${nm} அவர்களிடம் பேசுகிறேனா?`,
   begin:'நன்றி! தொடங்கலாம்.',end:'அவ்வளவுதான், நன்றி! அடுத்து, ஒரு சிறிய வீடியோ ஒப்புதலைப் பதிவு செய்யுங்கள்.',
@@ -1085,7 +1085,7 @@ function pickVoice(code){try{const vs=speechSynthesis.getVoices();if(!vs.length)
   const pool=vs.filter(v=>pre.test(v.lang));const fem=pool.filter(v=>FEM.test(v.name)&&!/\bmale\b/i.test(v.name.replace(/female/i,'')));
   return fem.find(v=>/IN/i.test(v.lang))||fem[0]||pool.find(v=>/IN/i.test(v.lang)&&!MALE.test(v.name))||pool.find(v=>!MALE.test(v.name))||pool[0]||null}catch(e){return null}}
 try{speechSynthesis.getVoices();speechSynthesis.addEventListener&&speechSynthesis.addEventListener('voiceschanged',()=>{})}catch(e){}
-function speak(t){return new Promise(res=>{if(!S.tts)return res();try{micReset();const u=new SpeechSynthesisUtterance(t),c=lcode(),v=pickVoice(c);
+function speak(t){return new Promise(res0=>{const res=()=>{S.speaking=false;S.listenAt=Date.now()+400;micUI();res0()};if(!S.tts)return res0();S.speaking=true;micUI();try{const u=new SpeechSynthesisUtterance(t),c=lcode(),v=pickVoice(c);
   if(v){u.voice=v;u.lang=v.lang}else u.lang=SRL[c];u.volume=1;u.pitch=1.1;u.rate=c==='en'?1:.95;u.onend=res;u.onerror=res;
   speechSynthesis.cancel();speechSynthesis.resume&&speechSynthesis.resume();speechSynthesis.speak(u);setTimeout(res,Math.min(20000,2000+t.length*90))}catch(e){res()}})}
 async function aiSay(text,id){
@@ -1098,8 +1098,8 @@ async function aiSay(text,id){
 function showQR(q){S.csel=[];const t=L[lcode()];
   CQR.innerHTML=q.o.map((o,i)=>`<button data-a="cAns" data-v="${esc(o)}">${esc(q.lb[i])}</button>`).join('')+(q.k==='multi'?`<button class="go" data-a="cDone" disabled>${t.done}</button>`:'');
   CQR.hidden=false;$('#cmsgs').appendChild(CQR);cScroll()}
-async function ask(q,id){await aiSay(q.t,id);if(id!==S.chatId)return new Promise(()=>{});S.cq=q;S.micTries=0;showQR(q);later(()=>{if(S.cq===q&&id===S.chatId)micStart(true)},S.tts?450:250);return new Promise(r=>S.cres=r)}
-function micReset(){micHint(false);try{S.srec&&S.srec.abort()}catch(e){}S.srec=null;const b=$('#micB');if(b)b.classList.remove('on');const t=$('#micT');if(t)t.textContent=L[lcode()].tap}
+async function ask(q,id){await aiSay(q.t,id);if(id!==S.chatId)return new Promise(()=>{});S.cq=q;S.srFrom=S.srLen||0;showQR(q);later(()=>{if(S.cq===q&&id===S.chatId)micStart(true)},S.tts?450:250);return new Promise(r=>S.cres=r)}
+function micReset(){micHint(false);S.demoListen=false;micUI()}
 function answer(val){S.micTries=0;if(!S.cres)return;const q=S.cq,r=S.cres;S.cres=null;S.cq=null;CQR.hidden=true;micReset();
   addMsg('me',esc(Array.isArray(val)?val.map(v=>labelOf(q,v)).join(', '):labelOf(q,val)));vib(12);r(val)}
 function missed(txt){if(txt)addMsg('me',esc(txt));const q=S.cq,id=S.chatId,t=L[lcode()];
@@ -1112,7 +1112,7 @@ const durLabel=d=>{const t=L[lcode()];return d.n+' '+(d.u==='Months'?t.mos:t.yrs
 function showDur(){const t=L[lcode()];S.cdur={n:'',u:'Years'};
   CQR.innerHTML=`<div class="durw"><input id="cDurN" inputmode="numeric" maxlength="2" placeholder="e.g. 5" aria-label="Number"><div class="unit" role="group"><button data-a="cDurU" data-v="Years" class="on">${t.yrs}</button><button data-a="cDurU" data-v="Months">${t.mos}</button></div><button class="go" data-a="cDurOk" id="cDurOk" disabled>${t.done}</button></div>`;
   CQR.hidden=false;$('#cmsgs').appendChild(CQR);cScroll()}
-async function askDur(id){const t=L[lcode()];await aiSay(t.durQ,id);if(id!==S.chatId)return new Promise(()=>{});const q={k:'dur',t:t.durQ};S.cq=q;S.micTries=0;showDur();later(()=>{if(S.cq===q&&id===S.chatId)micStart(true)},300);return new Promise(r=>S.cres=r)}
+async function askDur(id){const t=L[lcode()];await aiSay(t.durQ,id);if(id!==S.chatId)return new Promise(()=>{});const q={k:'dur',t:t.durQ};S.cq=q;S.srFrom=S.srLen||0;showDur();later(()=>{if(S.cq===q&&id===S.chatId)micStart(true)},300);return new Promise(r=>S.cres=r)}
 function answerDur(d){S.micTries=0;if(!S.cres)return;const r=S.cres;S.cres=null;S.cq=null;CQR.hidden=true;micReset();addMsg('me',esc(durLabel(d)));vib(12);r(d)}
 $('#cmsgs').addEventListener('input',e=>{if(e.target.id==='cDurN'){e.target.value=e.target.value.replace(/\D/g,'').slice(0,2);S.cdur.n=e.target.value;$('#cDurOk').disabled=!(+e.target.value>0)}});
 $('#cmsgs').addEventListener('keydown',e=>{if(e.target.id==='cDurN'&&e.key==='Enter'&&+e.target.value>0){e.preventDefault();answerDur({n:e.target.value,u:S.cdur.u})}});
@@ -1134,55 +1134,76 @@ async function runChat(){
   await aiSay(t.end,id);if(id!==S.chatId)return;
   CQR.innerHTML=`<button class="go big" data-a="qSub">${t.cont}</button>`;CQR.hidden=false;$('#cmsgs').appendChild(CQR);cScroll();
 }
-/* mic: real speech recognition, tuned for short answers on phones */
+/* mic: ONE continuous listening session for the whole chat.
+   Opening the mic once (instead of per question) stops phones from showing the
+   microphone permission prompt/banner again on every question. */
+const IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 function micHint(on){const b=$('#micB');if(!b)return;b.classList.toggle('hint',on);if(on){$('#micT').textContent=L[lcode()].tapHint||'Tap the mic to answer'}}
 function sysMsg(html){const d=document.createElement('div');d.className='sysm';d.innerHTML=html;$('#cmsgs').appendChild(d);if(CQR.parentNode)$('#cmsgs').appendChild(CQR);cScroll()}
+const srLive=()=>!!(window.SpeechRecognition||window.webkitSpeechRecognition)&&!S.demo;
+function micUI(){const b=$('#micB'),t=$('#micT');if(!b||!t)return;const L0=L[lcode()];
+  if(!srLive()){b.classList.toggle('on',!!S.demoListen);t.textContent=S.demoListen?L0.listen:L0.tap;return}
+  const on=!!S.srOn&&!S.muted;b.classList.toggle('on',on);if(b.classList.contains('hint'))return;
+  t.textContent=!on?L0.tap:S.speaking?(L0.speaking||'Frida is speaking…'):S.cq?L0.listen:(L0.speaking||'Frida is speaking…')}
 async function askMic(){
-  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){S.micPerm='na';return}
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){S.micPerm='na';if(srLive())startSession(true);return}
   try{const st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
-    st.getTracks().forEach(x=>x.stop()); /* release it: an open mic stream blocks speech recognition on Android */
-    S.micPerm='ok'}
-  catch(e){S.micPerm='denied';S.autoBlocked=true;
+    /* iPhone: keep this stream open so the browser doesn't ask again; Android: release it, an open stream blocks speech recognition */
+    if(IOS){S.micStream=st}else st.getTracks().forEach(x=>x.stop());
+    S.micPerm='ok';if(srLive())startSession(true)}
+  catch(e){S.micPerm='denied';S.autoBlocked=true;micHint(true);
     sysMsg('<b>Microphone is off</b>To answer by voice, allow the microphone for this site in your browser settings, then tap the mic. You can also tap your answers.')}
 }
-function micStart(auto){
-  if(auto!==true)auto=false;const t=L[lcode()];
-  const btn=$('#micB');if(btn.classList.contains('on')){if(!auto)micReset();return}
-  if(!S.cq){if(!auto)toast('Wait for the next question');return}
-  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;const live=SR&&!S.demo;
-  if(auto&&live&&(S.autoBlocked||S.micPerm==='denied')){micHint(true);return}
-  micHint(false);btn.classList.add('on');$('#micT').textContent=t.listen;if(!auto)vib(15);
-  let done=false,heard='';const q0=S.cq;
-  const quick=q0.k!=='multi'&&q0.k!=='dur'; /* Yes/No and single options can be accepted from the first partial result */
-  const finish=res=>{if(done)return;done=true;try{S.srec&&S.srec.abort()}catch(x){}S.srec=null;btn.classList.remove('on');$('#micT').textContent=t.tap;if(S.cq!==q0)return;
-    if(res==='aborted')return;
-    if(res==='demo'){if(auto)return;if(q0.k==='dur')return answerDur({n:'5',u:'Years'});return answer(!q0.k?'Yes':q0.k==='multi'?['None of these']:q0.o[0])}
-    if(res==='blocked'){S.autoBlocked=true;micHint(true);if(!auto)toast('Microphone is blocked. Allow mic access in browser settings, or tap an answer.',1);return}
-    if(res==='network'){toast('Voice needs internet. Tap an answer instead.',1);return}
-    if(!res){if(auto){S.micTries=(S.micTries||0)+1;if(S.micTries<8)later(()=>{if(S.cq===q0)micStart(true)},300);else micHint(true);return}toast("Didn't catch that. Tap the mic and try again.");return}
-    if(q0.k==='dur'){const d=parseDur(res);return d?answerDur(d):missed(res)}
-    const v=matchAns(q0,res);v?answer(v):missed(res)};
-  if(!live){if(!auto)later(()=>finish('demo'),1700);return}
-  try{const r=new SR();r.lang=SRL[lcode()];r.continuous=false;r.interimResults=true;r.maxAlternatives=5;
-    r.onresult=e=>{let fin='',tmp='',hit='';
-      for(let i=e.resultIndex;i<e.results.length;i++){const res=e.results[i];let best=res[0].transcript;
-        for(let k=0;k<res.length;k++){const tr=res[k].transcript;const ok=q0.k==='dur'?parseDur(tr):matchAns(q0,tr);if(ok){best=tr;if(quick)hit=tr;break}}
-        if(res.isFinal)fin+=best;else tmp+=best}
-      heard=(fin||tmp).trim();if(heard)$('#micT').textContent='"'+heard+'"';
-      if(hit){finish(hit);return}           /* matched on a partial result: answer immediately */
-      if(fin.trim())finish(fin.trim())};
-    r.onerror=e=>{const er=e.error||'';if(er==='aborted')return finish('aborted');
-      finish(/not-allowed|service-not-allowed|audio-capture/.test(er)?'blocked':er==='network'?'network':heard)};
-    r.onend=()=>setTimeout(()=>finish(heard),120);
-    S.srec=r;r.start();S.autoBlocked=false;later(()=>{if(S.srec===r){try{r.stop()}catch(x){}}},7000)}
-  catch(e){done=true;btn.classList.remove('on');$('#micT').textContent=t.tap;S.autoBlocked=true;micHint(true);if(!auto)toast('Voice input is not supported in this browser. Tap an answer.',1)}
+function startSession(auto){
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR||S.srOn||S.srStarting)return;
+  const now=Date.now();S.srRestarts=(S.srRestarts||[]).filter(x=>now-x<15000);
+  if(auto&&S.srRestarts.length>=6){S.srWanted=false;micHint(true);return} /* keeps failing: wait for a tap */
+  S.srRestarts.push(now);
+  try{const r=new SR();r.lang=SRL[lcode()];r.continuous=true;r.interimResults=true;r.maxAlternatives=5;
+    r.onstart=()=>{S.srStarting=false;S.srOn=true;S.autoBlocked=false;micHint(false);micUI()};
+    r.onresult=onSR;
+    r.onerror=e=>{const er=e.error||'';
+      if(/not-allowed|service-not-allowed|audio-capture/.test(er)){S.srWanted=false;S.autoBlocked=true;micHint(true);if(!auto)toast('Microphone is blocked. Allow mic access in browser settings, or tap an answer.',1)}
+      else if(er==='network'){S.srWanted=false;toast('Voice needs internet. Tap an answer instead.',1)}};
+    r.onend=()=>{S.srStarting=false;S.srOn=false;if(S.srec===r)S.srec=null;S.srLen=0;S.srFrom=0;micUI();
+      if(S.srWanted&&!S.muted&&S.cur==='chat')setTimeout(()=>{if(S.srWanted&&!S.muted&&S.cur==='chat'&&!S.srOn)startSession(true)},250)};
+    S.srec=r;S.srWanted=true;S.muted=false;S.srLen=0;S.srFrom=0;S.srStarting=true;r.start();
+    setTimeout(()=>{if(S.srStarting){S.srStarting=false}},4000)}
+  catch(e){S.srStarting=false;S.autoBlocked=true;micHint(true);if(!auto)toast('Voice input is not supported in this browser. Tap an answer.',1)}
 }
+function stopSession(){S.srWanted=false;S.srStarting=false;try{S.srec&&S.srec.abort()}catch(e){}S.srec=null;S.srOn=false;
+  if(S.micStream){try{S.micStream.getTracks().forEach(x=>x.stop())}catch(e){}S.micStream=null}micUI()}
+function onSR(e){S.srLen=e.results.length;const q0=S.cq;if(!q0||S.speaking||Date.now()<(S.listenAt||0)){if(!q0||S.speaking)S.srFrom=e.results.length;return}
+  const quick=q0.k!=='multi'&&q0.k!=='dur';let fin='',tmp='',hit='';
+  for(let i=Math.max(e.resultIndex,S.srFrom||0);i<e.results.length;i++){const res=e.results[i];let best=res[0].transcript;
+    for(let k=0;k<res.length;k++){const tr=res[k].transcript;const ok=q0.k==='dur'?parseDur(tr):matchAns(q0,tr);if(ok){best=tr;if(quick||res.isFinal)hit=tr;break}}
+    if(res.isFinal)fin+=' '+best;else tmp+=' '+best}
+  const heard=(fin+tmp).trim();if(heard)$('#micT').textContent='"'+heard+'"';
+  if(hit){S.srFrom=e.results.length;return heardAns(q0,hit.trim())}   /* matched on a partial result: answer immediately */
+  if(fin.trim()){S.srFrom=e.results.length;heardAns(q0,fin.trim())}}
+function heardAns(q0,txt){if(S.cq!==q0)return;
+  if(q0.k==='dur'){const d=parseDur(txt);return d?answerDur(d):missed(txt)}
+  const v=matchAns(q0,txt);v?answer(v):missed(txt)}
+/* called after each question: start listening for this question's answer (no new session) */
+function micStart(auto){
+  if(auto!==true)auto=false;
+  if(!S.cq){if(!auto)toast('Wait for the next question');return}
+  if(!srLive()){ /* demo: no real mic here */
+    if(auto){S.demoListen=true;micUI();return}
+    const q0=S.cq;S.demoListen=true;micUI();later(()=>{S.demoListen=false;micUI();if(S.cq!==q0)return;
+      if(q0.k==='dur')return answerDur({n:'5',u:'Years'});answer(!q0.k?'Yes':q0.k==='multi'?['None of these']:q0.o[0])},1700);return}
+  if(!S.srOn&&!S.muted){if(auto&&(S.autoBlocked||S.micPerm==='denied')){micHint(true);return}startSession(auto)}
+  micUI()}
+function micTap(){
+  if(!srLive())return micStart(false);
+  if(S.srOn&&!S.muted){S.muted=true;stopSession();toast('Mic paused. Tap again to talk.');return}
+  S.muted=false;S.autoBlocked=false;micHint(false);S.srRestarts=[];startSession(false);if(S.cq){S.srFrom=S.srLen||0;S.listenAt=Date.now()}vib(15);micUI()}
 function cSend(){const i=$('#cIn'),t=i.value.trim();if(!t)return;if(!S.cq){toast('Wait for the next question');return}i.value='';if(S.cq.k==='dur'){const d=parseDur(t);return d?answerDur(d):missed(t)}const v=matchAns(S.cq,t);v?answer(v):missed(t)}
 $('#cIn').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();cSend()}});
 const FB0=$('#fbBox').innerHTML;
 function restart(){clearT();S.smoke=null;$('#agreeCb').checked=false;$('#agreeB').disabled=true;S.ans={};S.qi=0;S.review=false;S.fromReview=false;S.photo=null;S.blob=null;S.rating=0;S.tags.clear();$('#fbBox').innerHTML=FB0;S.stack=['create'];show('welcome');toast('Back at the start of the journey')}
 const ENTER={
-  chat(){if(S.stream){S.stream.getTracks().forEach(x=>x.stop());S.stream=null}S.autoBlocked=false;S.micPerm='';runChat();S.micP=askMic()},
+  chat(){if(S.stream){S.stream.getTracks().forEach(x=>x.stop());S.stream=null}S.autoBlocked=false;S.micPerm='';S.muted=false;S.srRestarts=[];runChat();S.micP=askMic()},
   welcome(){$('#wHi').textContent='Hi, '+(S.f.name||'there');$$('.lg').forEach(b=>b.classList.remove('sel'))},
   selfie:startSelfie,
   questions(){if(!Q.length)buildQ();S.review=false;renderQ();$('#qbd').scrollTop=0},
@@ -1221,7 +1242,7 @@ const A={
   cDurU:b=>{S.cdur.u=b.dataset.v;$$('#cmsgs .durw .unit button').forEach(x=>x.classList.toggle('on',x===b))},
   cDurOk:()=>{const n=($('#cDurN')||{}).value;if(+n>0)answerDur({n,u:S.cdur.u})},
   cDone:()=>{if(S.csel&&S.csel.length)answer(S.csel.slice())},
-  mic:()=>micStart(false),cSend,
+  mic:micTap,cSend,
   kbd:()=>{const t=$('#ctype'),on=t.hidden;t.hidden=!on;$('#kbdB').classList.toggle('on',on);if(on)$('#cIn').focus()},
   spk:()=>{S.tts=!S.tts;const b=$('#spkB');b.classList.toggle('on',S.tts);b.querySelector('use').setAttribute('href',S.tts?'#i-spk':'#i-mute');b.setAttribute('aria-label',S.tts?'Turn voice off':'Turn voice on');if(!S.tts){try{speechSynthesis.cancel()}catch(e){}}else if(S.lastAi){micReset();speak(S.lastAi).then(()=>{if(S.cq&&S.cur==='chat')micStart(true)})}toast(S.tts?'Voice on':'Voice off')},
   dStart,dStop,dRe:()=>{$('#s-declare').classList.remove('recmode','done');const v=$('#camD video');v.controls=false;v.muted=true;v.style.transform='';v.removeAttribute('src');if(S.stream){v.srcObject=S.stream;v.play().catch(()=>{})}$('#tlT').textContent='Tap Start recording, then read the text below out loud in a clear voice.';$$('#tele .w').forEach(w=>w.className='w');$('#tbd').scrollTop=0;ftD('ready')},
