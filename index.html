@@ -782,8 +782,8 @@ main{position:relative;flex:1;overflow:hidden}
       <p><svg><use href="#i-mail"/></svg><b>Email:</b> <span id="qcE">-</span></p></div></aside>
   <div class="bd" id="qbd">
     <div class="qhd"><div class="t"><b id="qN" class="qtitle" hidden>Review your answers</b><small id="qH">Please answer all questions below.</small></div><div class="mring" aria-hidden="true"><svg viewBox="0 0 46 46"><circle cx="23" cy="23" r="19" stroke="#D5DEEC"/><defs><linearGradient id="mrg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2BF0C0"/><stop offset="1" stop-color="#2B64F6"/></linearGradient></defs><circle id="mr" cx="23" cy="23" r="19" stroke="url(#mrg)" stroke-linecap="round" stroke-dasharray="119.4" stroke-dashoffset="119.4"/></svg><b id="mrT">0/11</b></div></div>
-    <div id="qbox"></div>
-    <div class="ft ftin" id="qFt"><span id="qCnt" class="sr"></span><button class="btn pri" data-a="qGo" id="qSub">Continue<svg><use href="#i-chev"/></svg></button></div>
+    <div class="qscr" id="qscr"><div id="qbox"></div>
+    <div class="ft ftin" id="qFt"><span id="qCnt" class="sr"></span><button class="btn pri" data-a="qGo" id="qSub">Continue<svg><use href="#i-chev"/></svg></button></div></div>
   </div>
   </div>
 </section>
@@ -1452,6 +1452,13 @@ button.hs:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 #fbBox.ty{border-radius:12px!important;padding-bottom:30px}
 }
 @media(min-width:1024px){#s-consent .bd{position:relative}#s-consent .dkh{position:absolute;top:20px;right:26px;margin:0!important}#s-consent .ihelp{padding-right:320px;min-height:32px;display:flex!important;align-items:center;margin:0 0 14px!important}}
+.qscr{display:contents}
+@media(min-width:1024px){
+/* r75 questionnaire: header fixed above its own scroll area */
+#s-questions .bd#qbd{display:flex!important;flex-direction:column;overflow:hidden!important;padding:0!important;border-radius:10px!important}
+#s-questions .qhd{position:relative!important;top:auto!important;flex:none;margin:0!important;padding:10px 20px!important;border-radius:10px 10px 0 0}
+#s-questions .qscr{display:block;flex:1 1 auto;min-height:0;overflow:auto;position:relative;padding:14px 18px 0;scrollbar-width:thin}
+}
 /* ================= DESKTOP (1024px and wider) ================= */
 .dtitle,.hstep{display:none}
 @media(min-width:1024px){
@@ -1707,19 +1714,20 @@ function qCard(i){const q=Q[i],a=S.ans[i],multi=q.k==='multi',os=q.k?q.o:['Yes',
   const btns=os.map(o=>multi?`<button data-a="qm" data-i="${i}" data-v="${esc(o)}" class="${sel.includes(o)?'on':''}" aria-pressed="${sel.includes(o)}"><span class="bx"><svg><use href="#i-check"/></svg></span>${esc(o)}</button>`:`<button data-a="qa" data-i="${i}" data-v="${esc(o)}" class="${sel.includes(o)?'on':''}" aria-pressed="${sel.includes(o)}">${esc(o)}</button>`).join('');
   const extra=i===9&&a==='Yes'?`<div class="qx"><label for="smkN">How long have you been smoking?</label><div class="qxr"><input id="smkN" inputmode="numeric" maxlength="2" placeholder="e.g. 5" value="${S.smoke&&S.smoke.n?esc(S.smoke.n):''}" aria-label="Number"><div class="unit${S.smoke&&S.smoke.u==='Months'?' m':''}" role="group" aria-label="Unit"><button data-a="smkU" data-v="Years" class="${!S.smoke||S.smoke.u!=='Months'?'on':''}">Years</button><button data-a="smkU" data-v="Months" class="${S.smoke&&S.smoke.u==='Months'?'on':''}">Months</button></div></div></div>`:'';
   return `<div class="qi${complete(i)?' ok':''}" id="qi${i}"><div class="qrow"><span class="qno">${i+1}</span><p class="qtx">${esc(q.t)}</p></div><div class="qans"><div class="${multi?'qcl':q.k?'seg seg4':'seg'}" role="group">${btns}</div></div>${extra}</div>`}
+function qsc(){const w=$('#qscr');return (w&&getComputedStyle(w).display!=='contents')?w:$('#qbd')}
 function renderQ(){
   const [cnt,n]=counts();
   if(S.review){$('#hT').textContent='Review & Confirm';if(S.cur==='questions')setStep(stepOf('questions'));$('.qhd').classList.add('rv');$('#qN').hidden=false;$('#qN').textContent='Review your answers';$('#qH').textContent='Check everything before you submit.';
     $('#qbox').innerHTML=`<div class="qv" style="padding-top:0"><div class="rlist">${Q.map((q,i)=>`<button class="rr" data-a="qEdit" data-i="${i}"><span class="n">${String(i+1).padStart(2,'0')}</span><span class="q"><p>${esc(q.t)}</p><b>${esc(ansTxt(i))}</b></span><span class="ed" aria-hidden="true"><svg><use href="#i-edit"/></svg></span></button>`).join('')}</div></div>`;
-    $('#qbd').scrollTop=0;return}
+    qsc().scrollTop=0;return}
   $('#hT').textContent=SC.questions.t;if(S.cur==='questions')setStep(stepOf('questions'));$('.qhd').classList.remove('rv');$('#qN').hidden=true;$('#qH').textContent='Please answer all questions below.';
   $('#qbox').innerHTML=`<div class="ql">${Q.map((_,i)=>qCard(i)).join('')}</div>`;
 }
 function refreshCard(i){const el=$('#qi'+i);if(el)el.outerHTML=qCard(i);counts()}
 function goNextOpen(from){const nx=Q.findIndex((_,k)=>k>from&&!complete(k));const k=nx>=0?nx:Q.findIndex((_,k)=>!complete(k));
-  if(k<0){const b=$('#qSub');b&&b.scrollIntoView&&$('#qbd').scrollTo({top:$('#qbd').scrollHeight,behavior:'smooth'});return}
+  if(k<0){const b=$('#qSub');b&&b.scrollIntoView&&qsc().scrollTo({top:qsc().scrollHeight,behavior:'smooth'});return}
   const el=$('#qi'+k);if(!el)return;$$('.qi.cur').forEach(x=>x.classList.remove('cur'));el.classList.add('cur');
-  const sc=$('#qbd');sc.scrollTo({top:Math.max(0,el.offsetTop-sc.clientHeight/2+el.offsetHeight/2),behavior:'smooth'})}
+  const sc=qsc();sc.scrollTo({top:Math.max(0,el.offsetTop-sc.clientHeight/2+el.offsetHeight/2),behavior:'smooth'})}
 $('#qbox').addEventListener('input',e=>{if(e.target.id==='smkN'){e.target.value=e.target.value.replace(/\D/g,'').slice(0,2)}
   if(e.target.id==='smkN'){S.smoke={n:$('#smkN').value,u:(S.smoke&&S.smoke.u)||'Years'};const c=$('#qi9');const ok=complete(9);c.classList.toggle('ok',ok);counts()}});
 
@@ -2076,7 +2084,7 @@ const ENTER={docs:startDocs,
   chat(){if(S.stream&&ANDR){S.stream.getAudioTracks().forEach(x=>{x.stop();try{S.stream.removeTrack(x)}catch(e){}});if(!S.stream.getVideoTracks().some(t=>t.readyState==='live')){S.stream.getTracks().forEach(x=>x.stop());S.stream=null}}S.autoBlocked=false;S.micPerm='';S.muted=false;S.srRestarts=[];runChat();S.micP=askMic()},
   welcome(){$('#wHi').textContent='Hi, '+(S.f.name||'there');$$('.lg,.lg2').forEach(b=>b.classList.remove('sel'))},
   selfie:startSelfie,
-  questions(){try{const f=S.f||{};$('#qPh').src=S.photo||AVURL;$('#qcN').textContent=f.name||'-';$('#qcM').textContent=maskMob(f.mob);$('#qcE').textContent=maskMail(f.mail)}catch(e){}if(!Q.length)buildQ();S.review=false;renderQ();$('#qbd').scrollTop=0},
+  questions(){try{const f=S.f||{};$('#qPh').src=S.photo||AVURL;$('#qcN').textContent=f.name||'-';$('#qcM').textContent=maskMob(f.mob);$('#qcE').textContent=maskMail(f.mail)}catch(e){}if(!Q.length)buildQ();S.review=false;renderQ();qsc().scrollTop=0},
   declare:startDeclare,
   done(){const fail=S.result==='fail';$('#s-done').classList.toggle('fail',fail);$('#dnB').innerHTML=fail?BADGE_FAIL:BADGE_OK;
     $('#dnT').textContent=fail?'Your verification could not be completed.':'Your verification is successfully completed.';
@@ -2117,7 +2125,7 @@ const A={
   qm:b=>{const i=+b.dataset.i,v=b.dataset.v;let s2=S.ans[i]||[];if(v==='None of these')s2=s2.includes(v)?[]:[v];else{s2=s2.filter(x=>x!=='None of these');s2=s2.includes(v)?s2.filter(x=>x!==v):[...s2,v]}S.ans[i]=s2;refreshCard(i);clearTimeout(S.qmT);if(s2.length){const go2=()=>{if(S.cur==='questions'&&!S.review&&complete(i))goNextOpen(i)};S.qmT=setTimeout(go2,s2[0]==='None of these'?300:1500)}},
   smkU:b=>{S.smoke={n:($('#smkN')||{}).value||'',u:b.dataset.v};$$('#qi9 .unit button').forEach(x=>x.classList.toggle('on',x===b));b.parentNode.classList.toggle('m',b.dataset.v==='Months');counts()},
   qGo:()=>{if(!S.review){S.review=true;return renderQ()}go('declare')},
-  qEdit:b=>{const i=+b.dataset.i;S.review=false;renderQ();setTimeout(()=>{const el=$('#qi'+i);if(el){el.classList.add('cur');$('#qbd').scrollTo({top:Math.max(0,el.offsetTop-80)})}},30)},
+  qEdit:b=>{const i=+b.dataset.i;S.review=false;renderQ();setTimeout(()=>{const el=$('#qi'+i);if(el){el.classList.add('cur');qsc().scrollTo({top:Math.max(0,el.offsetTop-80)})}},30)},
   qSub:()=>go('declare'),
   cAns:b=>{const q=S.cq;if(!q)return;const v=b.dataset.v;
     if(q.k!=='multi'){$$('#cmsgs .qr button').forEach(x=>x.classList.toggle('on',x===b));return later(()=>answer(v),180)}
