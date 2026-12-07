@@ -286,6 +286,19 @@ button.dtile:active{background:#E2ECFF}
 .mic.on{background:radial-gradient(circle at 50% 35%,#4C8DFF,#1D3FB8)!important;animation:micpb 1.4s infinite!important}
 @keyframes micpb{50%{box-shadow:0 0 0 8px rgba(43,240,192,.35),0 0 0 14px rgba(43,100,246,.12),0 10px 20px -8px rgba(43,100,246,.7)}}
 .mic.muted{background:radial-gradient(circle at 50% 35%,#8C9AB3,#5B6B86)!important;animation:none!important;box-shadow:0 0 0 4px rgba(140,154,179,.3),0 10px 20px -8px rgba(40,50,70,.5)}
+
+/* r44: camera modal fits any screen; Capture always visible */
+#ovCap.ov.mid{padding:16px 14px calc(16px + env(safe-area-inset-bottom))}
+#ovCap .sh.cap{display:flex;flex-direction:column;height:100%;max-height:min(100%,760px);overflow:hidden}
+#ovCap .caph{flex:none}
+#ovCap .sh.cap .capv{flex:1 1 auto;min-height:0;height:auto;max-height:none;aspect-ratio:auto}
+#ovCap .btn.pri.capb{flex:none}
+/* r44: Add document button */
+.dadd{font-weight:400;border-color:#C9D3E3}
+
+/* r45: frozen frame after recording */
+#camD .dshot{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:2;border-radius:inherit}
+#camD .pplay{z-index:4}
 </style>
 </head>
 <body>
@@ -1226,9 +1239,12 @@ function afterFace(){go(S.vtype==='doc'?'docs':S.mode==='ai'?'chat':'questions')
 function readForm(){S.mode=modeOf();S.vtype=typeOf();const g=id=>$('#'+id).value.trim();S.f={name:g('pName'),first:g('pName').split(' ')[0],mob:g('pMob'),mail:g('pMail'),plan:g('oPlan'),sum:g('oSum'),prem:g('oPrem'),ppt:g('oPpt'),term:g('oTerm')}}
 
 /* ---------- camera ---------- */
+const camOk=(st,audio)=>!!st&&st.active&&st.getVideoTracks().some(t=>t.readyState==='live'&&!t.muted)&&(!audio||st.getAudioTracks().some(t=>t.readyState==='live'));
+function relCam(){if(S.stream){try{S.stream.getTracks().forEach(t=>t.stop())}catch(e){}S.stream=null}}
 async function getCam(audio){
   if(S.demo)return null;
-  if(S.stream&&S.stream.active&&(!audio||S.stream.getAudioTracks().length))return S.stream;
+  if(camOk(S.stream,audio))return S.stream;
+  relCam();
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){S.demo=true;return null}
   const v={facingMode:'user',width:{ideal:960},height:{ideal:960}};
   for(const a of (audio?[true,false]:[false])){
@@ -1236,7 +1252,7 @@ async function getCam(audio){
   }
   S.demo=true;toast('Demo camera: live camera is blocked here');return null;
 }
-function attach(cam,st){const v=cam.querySelector('video');if(st){v.srcObject=st;v.play().catch(()=>{});cam.classList.remove('isdemo')}else cam.classList.add('isdemo')}
+function attach(cam,st){const v=cam.querySelector('video');if(st){v.muted=true;v.setAttribute('playsinline','');if(v.srcObject!==st)v.srcObject=st;v.play().catch(()=>{});st.getVideoTracks().forEach(t=>{t.onunmute=()=>v.play().catch(()=>{})});cam.classList.remove('isdemo')}else cam.classList.add('isdemo')}
 const lc=document.createElement('canvas');lc.width=lc.height=24;const lx=lc.getContext('2d',{willReadFrequently:true});
 function luma(v){if(S.demo||!v||!v.videoWidth)return 140;try{lx.drawImage(v,0,0,24,24);const d=lx.getImageData(0,0,24,24).data;let s=0;for(let i=0;i<d.length;i+=4)s+=d[i]*.299+d[i+1]*.587+d[i+2]*.114;return s/(d.length/4)}catch(e){return 140}}
 function grab(cam){const v=cam.querySelector('video');if(S.demo||!v.videoWidth)return AVURL;const c=document.createElement('canvas'),n=Math.min(v.videoWidth,v.videoHeight);c.width=c.height=480;const x=c.getContext('2d');x.translate(480,0);x.scale(-1,1);x.drawImage(v,(v.videoWidth-n)/2,(v.videoHeight-n)/2,n,n,0,0,480,480);return c.toDataURL('image/jpeg',.85)}
@@ -1330,8 +1346,8 @@ $('#qbox').addEventListener('input',e=>{if(e.target.id==='smkN'){e.target.value=
 
 /* ---------- document camera capture ---------- */
 function capStop(){clearTimeout(S.capT);clearInterval(S.capIv);S.capTok=(S.capTok||0)+1;if(S.capStream){S.capStream.getTracks().forEach(t=>t.stop());S.capStream=null}
-  setTimeout(()=>{if(S.cur==='docs'&&S.stream&&!S.stream.active)getCam(true).then(st=>attach($('#camX'),st))},300)}
-function capOpen(){S.capFace=S.capFace||'environment';open('#ovCap');capStart()}
+  setTimeout(()=>{if(S.cur==='docs')docsCam()},250)}
+function capOpen(){S.capFace=S.capFace||'environment';try{if(S.drec&&S.drec.state==='recording')S.drec.stop()}catch(e){}relCam();open('#ovCap');capStart()}
 function capDemoDraw(){const c=$('#capDemo'),x=c.getContext('2d');c.width=640;c.height=480;x.fillStyle='#3a4256';x.fillRect(0,0,640,480);
   const g=x.createLinearGradient(110,110,530,370);x.fillStyle='#5b6478';x.fillRect(0,0,640,480);x.translate(320,245);x.scale(.74,.74);x.translate(-320,-245);g.addColorStop(0,'#cfe6f7');g.addColorStop(1,'#8cc4e8');x.fillStyle=g;x.beginPath();x.roundRect?x.roundRect(110,120,420,250,16):x.rect(110,120,420,250);x.fill();
   x.fillStyle='#1d3557';x.font='bold 22px sans-serif';x.fillText('DEMO DOCUMENT',140,165);x.fillStyle='#fff';x.fillRect(140,190,90,110);x.fillStyle='#456';
@@ -1389,10 +1405,12 @@ function dTile(k){const f=S.docs[k];
 function renderDocs(){const c=S.docs.aType==='c';$$('#aTog button').forEach(b=>b.classList.toggle('on',b.dataset.v===S.docs.aType));$('#aTog').classList.toggle('m',c);$('#aGrid').classList.toggle('one1',c);
   $('#aGrid').innerHTML=c?dTile('ac'):dTile('af')+dTile('ab');$('#pGrid').innerHTML=dTile('pf');
   const aOk=!!(c?S.docs.ac:(S.docs.af&&S.docs.ab)),pOk=!!S.docs.pf;$('#aLab').classList.toggle('ok',aOk);$('#pLab').classList.toggle('ok',pOk);$('#docSub').disabled=!(aOk&&pOk)}
-function startDocs(){const f=S.f||{};$('#dName').textContent=f.name||'Customer';$('#dMob').textContent=maskMob(f.mob);$('#dMail').textContent=maskMail(f.mail);
+function docsCam(){const cam=$('#camX');getCam(true).then(st=>{if(S.cur!=='docs')return;attach(cam,st);
+    try{if(S.drec&&S.drec.state==='recording')S.drec.stop()}catch(e){}
+    if(st&&window.MediaRecorder){try{S.dChunks=S.dChunks||[];S.drec=new MediaRecorder(st);S.drec.ondataavailable=e=>{if(e.data&&e.data.size)S.dChunks.push(e.data)};S.drec.start(1000)}catch(e){S.drec=null}}})}
+function startDocs(){S.dChunks=[];const f=S.f||{};$('#dName').textContent=f.name||'Customer';$('#dMob').textContent=maskMob(f.mob);$('#dMail').textContent=maskMail(f.mail);
   S.docs=S.docs||{aType:'fb'};renderDocs();$('#dbd').scrollTop=0;
-  const cam=$('#camX');getCam(true).then(st=>{if(S.cur!=='docs')return;attach(cam,st);
-    if(st&&window.MediaRecorder){try{S.dChunks=[];S.drec=new MediaRecorder(st);S.drec.ondataavailable=e=>{if(e.data&&e.data.size)S.dChunks.push(e.data)};S.drec.start(1000)}catch(e){S.drec=null}}});
+  docsCam();
   let t=0;const tick=()=>{if(S.cur!=='docs')return;$('#dRecT').textContent=mmss(t++);later(tick,1000)};tick()}
 const VTITLE={af:'Aadhaar Front',ab:'Aadhaar Back',ac:'Aadhaar (Front & Back)',pf:'PAN Card'};
 function fsClose(){const v=$('#fsV');if(!v||v.hidden)return;v.classList.remove('on');setTimeout(()=>{v.hidden=true;$('#fsB').innerHTML=''},200)}
@@ -1414,7 +1432,7 @@ function ftD(st){const f=$('#ftD');
   if(st==='rec')f.innerHTML='<button class="btn dng" data-a="dStop"><span class="dot"></span>Stop recording · <b id="recT2">00:00</b></button>';
   if(st==='done')f.innerHTML=`<p class="dsum one1"><svg width="18" height="18" style="color:var(--green);flex:none"><use href="#i-check"/></svg><span class="dmsg">Video consent recorded successfully.</span></p><button class="btn gh" data-a="dRe">Re-record</button><button class="btn pri" data-a="dSub">Submit video</button>`}
 const mmss=s=>String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
-function startDeclare(){$('#s-declare').classList.remove('recmode','done');
+function startDeclare(){$('#s-declare').classList.remove('recmode','done');{const sh=$('#camD .dshot');if(sh)sh.remove()}
   const f=S.f,cam=$('#camD');cam.dataset.c='';['b','d','c'].forEach(k=>chip('#chipsD',k,null));
   const txt=`I, ${f.name}, voluntarily opt for this policy with a sum insured of ₹${inr(f.sum)}, an annual premium of ₹${inr(f.prem)}, and a policy term of ${f.term} years. I confirm that the terms were explained to me and all information I have provided is correct.`;
   words=txt.split(' ');$('#tele').innerHTML=words.map((w,i)=>`<span class="w" id="w${i}">${esc(w)}</span>`).join(' ');
@@ -1445,7 +1463,12 @@ function faceWatch(){const v=$('#camD video'),t0=Date.now(),id=S.chatId;let fd=n
     if(S.demo||!S.stream){const el=Date.now()-t0;ok=!(el>3500&&el<5500)}
     else{ok=luma(v)>40;if(ok&&fd){try{const f=await fd.detect(v);ok=f.length>0}catch(e){}}}
     faceOk(ok);setTimeout(tick,400)};setTimeout(tick,400)}
-function dStop(){$('#s-declare').classList.add('done');faceOk(true);const pi=$('#s-declare .pinfo');if(pi){pi.querySelector('b').innerHTML='<i></i>Recorded <span id="recT3">'+mmss(Math.max(S.secs,1))+'</span>';if(!pi.querySelector('.ppl')){const l=document.createElement('button');l.className='lnk ppl';l.dataset.a='dPrev';l.innerHTML='<svg><use href="#i-play"/></svg>Preview';pi.querySelector('b').after(l)}}
+function freezeCam(){const cam=$('#camD'),v=cam.querySelector('video');let old=cam.querySelector('.dshot');if(old)old.remove();
+  try{if(v&&v.videoWidth){const c=document.createElement('canvas');c.width=v.videoWidth;c.height=v.videoHeight;const x=c.getContext('2d');x.translate(c.width,0);x.scale(-1,1);x.drawImage(v,0,0);
+    const im=document.createElement('img');im.className='dshot';im.alt='';im.src=c.toDataURL('image/jpeg',.8);cam.insertBefore(im,cam.querySelector('.pplay'))}}catch(e){}
+  try{v.pause();v.srcObject=null}catch(e){}
+  setTimeout(()=>{if(S.cur==='declare'&&$('#s-declare').classList.contains('done'))relCam()},500)}
+function dStop(){$('#s-declare').classList.add('done');faceOk(true);setTimeout(freezeCam,60);const pi=$('#s-declare .pinfo');if(pi){pi.querySelector('b').innerHTML='<i></i>Recorded <span id="recT3">'+mmss(Math.max(S.secs,1))+'</span>';if(!pi.querySelector('.ppl')){const l=document.createElement('button');l.className='lnk ppl';l.dataset.a='dPrev';l.innerHTML='<svg><use href="#i-play"/></svg>Preview';pi.querySelector('b').after(l)}}
   clearInterval(S.iv);clearInterval(S.wiv);S.secs=Math.max(S.secs,1);
   $('#recB').classList.remove('on');$('#listen').classList.remove('on');$('#tlT').textContent='Well done! You can watch your video or submit it now.';
   $$('#tele .w').forEach(w=>{if(!w.classList.contains('rd'))w.classList.remove('on')});
@@ -1724,7 +1747,7 @@ const A={
   capShoot:()=>{const b=$('#capB');if(b.disabled)return;capShot(S.capTok)},capFlip:()=>{S.capFace=S.capFace==='user'?'environment':'user';capStart()},capClose:()=>closeAll(),
   docSub:()=>{const b=$('#docSub');if(b.disabled)return;b.disabled=true;b.innerHTML='<span class="spin"></span>Uploading…';
     later(()=>{try{if(S.drec&&S.drec.state==='recording')S.drec.stop()}catch(e){}toast('Documents uploaded');go('declare')},1300)},
-  dStart,dStop,dRe:()=>{$('#s-declare').classList.remove('recmode','done');const v=$('#camD video');v.controls=false;v.muted=true;v.style.transform='';v.removeAttribute('src');if(S.stream){v.srcObject=S.stream;v.play().catch(()=>{})}$('#tlT').textContent='Your video consent is recorded for policy verification. Tap Start recording and read the declaration aloud in a clear voice.';$$('#tele .w').forEach(w=>w.className='w');$('#tbd').scrollTop=0;ftD('ready')},
+  dStart,dStop,dRe:()=>{$('#s-declare').classList.remove('recmode','done');const sh=$('#camD .dshot');if(sh)sh.remove();const v=$('#camD video');v.controls=false;v.muted=true;v.style.transform='';v.removeAttribute('src');getCam(true).then(st=>{if(S.cur==='declare')attach($('#camD'),st)});$('#tlT').textContent='Your video consent is recorded for policy verification. Tap Start recording and read the declaration aloud in a clear voice.';$$('#tele .w').forEach(w=>w.className='w');$('#tbd').scrollTop=0;ftD('ready')},
   vidInfo:()=>open('#ovVid'),dSub,dPrev,pvClose:()=>{const v=$('#pvBox video');if(v){try{v.pause()}catch(e){}}$('#pvBox').innerHTML='';closeAll()},
   star:b=>{S.rating=+b.dataset.v;vib(10);renderFb()},
   tag:b=>{const v=b.dataset.v;S.tags.has(v)?S.tags.delete(v):S.tags.add(v);renderFb()},
