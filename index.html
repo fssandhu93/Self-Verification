@@ -488,7 +488,7 @@ main{position:relative;flex:1;overflow:hidden}
         </div>
       </div>
     </form>
-    <div class="ftin2 dkonly2"><button class="btn pri" data-a="send" id="sendB2" disabled><svg><use href="#i-up"/></svg>Send verification link</button></div>
+    <div class="ftin2 dkonly2"><button class="btn pri" data-a="send" id="sendB2" disabled>Send verification link</button></div>
   </div>
   <div class="ft"><button class="btn pri" data-a="send" id="sendB" disabled><svg><use href="#i-up"/></svg>Send verification link</button></div>
 </section>
@@ -612,7 +612,7 @@ main{position:relative;flex:1;overflow:hidden}
 <section class="scr" id="s-consent">
   <div class="dstars dkonly" aria-hidden="true"><i class="dst a"></i><i class="dst b"></i></div>
   <div class="bd">
-    <div class="dkh dkonly"><span><svg><use href="#i-shield"/></svg>Consent</span><span class="safe dsafe"><svg><use href="#i-shield"/></svg>Your data is 100% safe</span></div>
+    <div class="dkh dkonly"><span><svg><use href="#i-shield"/></svg>Consent</span><span class="safe dsafe"><svg><use href="#i-shield"/></svg>Your data is encrypted and 100% safe</span></div>
     <p class="ihelp" style="margin:0 0 12px">Please read the declarations carefully before you continue.</p>
     <div class="card" style="margin-top:4px">
       <div class="cst"><span class="n">1</span><p style="margin:0">I understand the policy's terms and conditions and agree to them. I confirm suitability information was taken from me and any recommendation was based on it. If I choose a different product, the decision is my own, made with full understanding.</p></div>
@@ -774,18 +774,27 @@ main{position:relative;flex:1;overflow:hidden}
 </style>
 <section class="scr" id="s-questions">
   <div class="dstars dkonly" aria-hidden="true"><i class="dst a"></i><i class="dst b"></i></div>
+  <div class="dwrap">
+  <aside class="qside dkonly"><div class="qph"><img id="qPh" alt="Photo captured in Face Verification"></div>
+    <div class="dcust"><span class="cdp">Customer Details</span>
+      <p><svg><use href="#i-user"/></svg><b>Name:</b> <span id="qcN">-</span></p>
+      <p><svg><use href="#i-phone"/></svg><b>Mobile:</b> <span id="qcM">-</span></p>
+      <p><svg><use href="#i-mail"/></svg><b>Email:</b> <span id="qcE">-</span></p></div></aside>
   <div class="bd" id="qbd">
     <div class="qhd"><div class="t"><b id="qN" class="qtitle" hidden>Review your answers</b><small id="qH">Please answer all questions below.</small></div><div class="mring" aria-hidden="true"><svg viewBox="0 0 46 46"><circle cx="23" cy="23" r="19" stroke="#D5DEEC"/><defs><linearGradient id="mrg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2BF0C0"/><stop offset="1" stop-color="#2B64F6"/></linearGradient></defs><circle id="mr" cx="23" cy="23" r="19" stroke="url(#mrg)" stroke-linecap="round" stroke-dasharray="119.4" stroke-dashoffset="119.4"/></svg><b id="mrT">0/11</b></div></div>
     <div id="qbox"></div>
     <div class="ft ftin" id="qFt"><span id="qCnt" class="sr"></span><button class="btn pri" data-a="qGo" id="qSub">Continue<svg><use href="#i-chev"/></svg></button></div>
   </div>
+  </div>
 </section>
 
 <!-- ============ CUSTOMER: DOCUMENT VERIFICATION ============ -->
 <section class="scr" id="s-docs">
+  <div class="dwrap">
   <div class="dpin">
     <div class="cam dcam" id="camX"><video playsinline muted autoplay></video><div class="demo"></div><span class="drec"><i></i><b id="dRecT">00:00</b></span></div>
     <div class="dinfo">
+      <span class="cdp dkonly">Customer Details</span>
       <span><svg><use href="#i-user"/></svg><em id="dName">Customer</em></span>
       <span><svg><use href="#i-phone"/></svg><em id="dMob">-</em></span>
       <span><svg><use href="#i-mail"/></svg><em id="dMail">-</em></span>
@@ -804,6 +813,7 @@ main{position:relative;flex:1;overflow:hidden}
       <div class="dgrid one1" id="pGrid"></div>
     </div>
     <div class="ft ftin"><button class="btn pri" data-a="docSub" id="docSub" disabled>Submit<svg><use href="#i-chev"/></svg></button></div>
+  </div>
   </div>
   <input type="file" id="docFile" accept="image/jpeg,image/png,application/pdf" hidden><input type="file" id="docCam" accept="image/*" capture="environment" hidden>
 </section>
@@ -993,7 +1003,7 @@ main{position:relative;flex:1;overflow:hidden}
     <p class="one dsub" id="dnS">We'll update you on SMS and email about next steps.</p>
   </div>
   <div class="cfl" id="cfl" aria-hidden="true"></div>
-  <div class="ft" id="dnFt"><button class="btn pri" data-a="toFb" id="toFb"><svg><use href="#i-star"/></svg>Share feedback</button></div>
+  <div class="ft" id="dnFt"><button class="btn pri" data-a="toFb" id="toFb">Share feedback</button></div>
 </section>
 <section class="scr" id="s-feedback">
   <div class="dstars dkonly" aria-hidden="true"><i class="dst a"></i><i class="dst b"></i></div>
@@ -1241,7 +1251,7 @@ textarea:focus{border-color:var(--blue);outline:0}
 @media (prefers-reduced-motion:reduce){.vrow.run,.vrow.vact,.vrow.ok,.vrow.run::after,.vrow.vact::after{animation:none}}
 .vrow.ok{color:var(--ink);border-color:#BFE9D6;background:#F3FBF7}.vrow.ok .vs{background:var(--green);border-color:var(--green);color:#fff}
 .vrow.ok .vs svg{width:13px;height:13px}
-#s-consent .ihelp{display:none}
+#s-consent .ihelp{display:block;margin:-6px 0 14px!important}
 #ovCap.shared .capflip{display:none}
 #s-consent .card{border-radius:16px}#s-consent .agree{border-radius:14px}
 #s-questions .qcl{grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -1270,6 +1280,16 @@ button.hs:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 #s-selfie .pill{margin-top:14px;margin-bottom:6px}
 #s-selfie .chips{margin-top:14px}
 #s-selfie .live{display:none!important}
+#s-selfie .bd.sbd{padding:clamp(16px,3.2vh,28px) 32px!important;margin:clamp(12px,2.6vh,24px) auto!important;scrollbar-width:none;-ms-overflow-style:none}
+#s-selfie .bd.sbd::-webkit-scrollbar{display:none}
+#s-instr .bd,#s-consent .bd,#s-declare .pin,#s-declare .bd.tbd{scrollbar-width:none;-ms-overflow-style:none}#s-instr .bd::-webkit-scrollbar,#s-consent .bd::-webkit-scrollbar,#s-declare .pin::-webkit-scrollbar,#s-declare .bd.tbd::-webkit-scrollbar{display:none}
+#s-selfie .ring{width:min(320px,38vh)!important}
+#s-selfie .st14{font-size:clamp(17px,2.4vh,20px);margin-top:0}#s-selfie .st12{font-size:clamp(13px,1.8vh,15px)}
+#s-selfie .pill{margin-top:clamp(6px,1.4vh,14px);margin-bottom:clamp(2px,.8vh,6px)}
+#s-selfie .chips{margin-top:clamp(8px,1.6vh,14px)}
+#s-selfie .vpanel h3{padding:clamp(10px,1.8vh,16px) 20px;font-size:clamp(17px,2.4vh,20px)}
+#s-selfie .vrow{margin-top:clamp(8px,1.6vh,14px);padding:clamp(10px,1.9vh,16px) 18px}
+#s-selfie .bd>.ft{padding-top:clamp(8px,1.6vh,16px)!important}
 /* ---- questionnaire: no panel, page scrolls ---- */
 #s-questions .bd#qbd{width:auto!important;margin:0!important;background:transparent!important;border-radius:0!important;box-shadow:none!important;padding:24px max(24px,calc((100% - 860px)/2)) 30px!important}
 #s-questions .qhd small,#s-questions .qhd .qtitle,#s-questions .qhd b{color:#fff!important}
@@ -1326,6 +1346,87 @@ button.hs:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 #s-done .dstars,#s-feedback .dstars{z-index:0}
 #s-done .cfl{z-index:0}
 }
+
+@media(min-width:1024px){
+/* r50: one content width for header + cards; header shows the page title */
+.hd,.app.agent .hd{padding-left:max(24px,calc((100% - 1080px)/2))!important;padding-right:max(24px,calc((100% - 1080px)/2))!important}
+.app.hasstep .hd .ht{flex:none;min-width:150px;padding-left:0!important}
+.app.hasstep #hS{display:none!important}
+.app.hasstep .hstep{position:static!important;transform:none!important;flex:1;min-width:0;justify-content:center}
+.app.hasstep .hd .logo{flex:none;order:3}.app.hasstep .hd .ht{order:1}.app.hasstep .hstep{order:2}
+.hs{min-width:72px;padding:0 4px}
+.hln{width:26px;margin-left:-10px;margin-right:-10px}
+.hl{font-size:11.5px}
+/* stars only on Welcome + Instructions */
+.dstars{display:none!important}
+#s-welcome .dstars,#s-instr .dstars{display:block!important}
+/* all white cards: same width, top aligned 40px under the header */
+#s-instr.on,#s-consent.on,#s-selfie.on,#s-declare.on,#s-declare.on.recmode,#s-done.on,#s-feedback.on{justify-content:flex-start!important}
+#s-instr .bd,#s-consent .bd{width:min(1080px,calc(100% - 48px))!important;margin:32px auto 24px!important}
+#s-instr>.ft,#s-consent>.ft{width:min(1080px,calc(100% - 48px))}
+#s-selfie .bd.sbd{width:min(1080px,calc(100% - 48px))!important;margin:32px auto 24px!important}
+#s-declare .dwrap{width:min(1080px,calc(100% - 48px));margin:32px auto 24px;height:min(660px,calc(100% - 56px))}
+#s-questions .bd#qbd{padding:32px max(24px,calc((100% - 1080px)/2)) 30px!important}
+#s-create .bd{padding-left:max(24px,calc((100% - 1080px)/2))!important;padding-right:max(24px,calc((100% - 1080px)/2))!important}
+#s-create{--w:1080px}
+#s-done .dn{margin:32px auto 24px}
+#s-feedback .fbw{justify-content:flex-start;padding-top:32px}
+#s-chat .cw{margin-top:32px}
+/* AI chat: continue button 35% */
+#cmsgs .go.big{width:35%!important;min-width:220px;margin-left:auto;display:block}
+}
+
+#s-docs .cdp.dkonly,#s-questions .qside.dkonly{display:none}
+@media(min-width:1024px){
+/* ---- shared two-panel card (docs + questionnaire) ---- */
+#s-docs,#s-questions{background:radial-gradient(120% 90% at 100% 100%,rgba(45,165,150,.78) 0%,rgba(28,112,140,.45) 28%,rgba(12,58,120,0) 58%),linear-gradient(165deg,#03205E 0%,#052A6E 45%,#0A3478 72%,#0F3F7C 100%)!important}
+#s-docs.on,#s-questions.on{display:flex!important;flex-direction:column;justify-content:flex-start}
+#s-docs .dwrap,#s-questions .dwrap{position:relative;z-index:1;display:grid;grid-template-columns:minmax(280px,360px) minmax(0,1fr);gap:24px;width:min(1080px,calc(100% - 48px));height:min(680px,calc(100% - 56px));margin:32px auto 24px;background:#fff;border-radius:16px;padding:20px;box-shadow:0 24px 50px -24px rgba(0,0,0,.55)}
+/* left panel */
+#s-docs .dpin{display:flex!important;flex-direction:column;align-items:stretch;gap:14px;padding:14px!important;background:#F4F7FC;border-radius:14px;min-height:0;overflow:auto}
+#s-docs .dpin::after{display:none}
+#s-docs .cam.dcam{width:100%;height:auto;aspect-ratio:4/3;border-radius:12px;box-shadow:0 0 0 3px var(--green)}
+#s-docs .dinfo{gap:9px}
+#s-docs .cdp.dkonly,.qside .cdp{display:inline-block!important;align-self:flex-start;background:var(--navy);color:#fff;font-size:13px;font-weight:600;border-radius:99px;padding:5px 12px;margin-bottom:4px}
+#s-docs .drec{left:10px;top:10px;font-size:12px;padding:4px 9px}
+#s-questions .qside.dkonly{display:flex!important;flex-direction:column;gap:14px;padding:14px;background:#F4F7FC;border-radius:14px;min-height:0;overflow:auto}
+.qph{width:100%;aspect-ratio:4/3;border-radius:12px;overflow:hidden;background:#DDE6F4}
+.qph img{width:100%;height:100%;object-fit:cover;display:block}
+.qside .dcust{display:block!important}
+/* right panel: own scroll, sticky header + action */
+#s-docs .bd#dbd,#s-questions .bd#qbd{min-height:0;overflow:auto!important;margin:0!important;width:auto!important;padding:0 18px 0!important;border:1px solid #DCE3EF;border-radius:14px;background:#F7F9FD!important;box-shadow:none!important;scrollbar-width:thin}
+#s-docs #dbd .dh{position:sticky;top:0;z-index:2;background:#F7F9FD;margin:0;padding:16px 0 4px!important;border:0!important}
+#s-docs #dbd .dnote{position:sticky;top:44px;z-index:2;background:#F7F9FD;margin:0;padding:0 0 12px}
+#s-questions .qhd{position:sticky;top:0;z-index:2;background:#F7F9FD;margin:0 0 4px!important;padding:16px 0 12px}
+#s-questions .qhd small,#s-questions .qhd .qtitle,#s-questions .qhd b{color:var(--ink)!important}
+#s-questions .qhd small{color:var(--mute)!important}
+#s-questions .mring b{color:var(--ink)!important}
+#s-questions .mring circle:first-of-type{stroke:#D5DEEC!important}
+#s-docs #dbd .ft.ftin,#s-questions #qbd .ft.ftin{position:relative;bottom:auto;z-index:auto;background:transparent!important;padding:8px 0 18px!important;margin-top:4px}
+#s-docs #dbd .ft.ftin .btn,#s-questions #qbd .ft.ftin .btn{width:auto!important;flex:none;min-width:250px;padding:0 28px;margin-left:auto;box-shadow:none}
+#s-docs #dbd .ft.ftin{justify-content:flex-end}
+#s-docs .dcard{background:#fff}
+}
+@media(min-width:1024px){
+/* r71: instructions intro line, weights, radius, done width, safe badge */
+#s-instr .ihead{margin:-6px 0 14px!important;padding:0!important;border:0!important;border-radius:0!important;font-size:15px!important;font-weight:400!important;color:var(--mute)!important}
+#s-instr .ilist{border-top:1px solid #DCE3EF!important;border-radius:12px!important;padding:12px 18px 12px!important}
+#s-instr .dkh>span:first-child,#s-consent .dkh>span:first-child{font-weight:500!important}
+#s-instr .ilist b,#s-instr .prep h4{font-weight:500!important}
+.otp h3{font-weight:500!important}
+.dkh .dsafe{background:#E6FBF3!important;color:#0B7A52!important;font-weight:600!important}
+.dkh .dsafe svg{color:#0B7A52!important}
+#s-create .card,#s-welcome .card{border-radius:14px!important}
+#s-instr .bd,#s-consent .bd,#s-selfie .bd.sbd,#s-docs .dwrap,#s-questions .dwrap,#s-declare .dwrap,#dn{border-radius:12px!important}
+#s-selfie .vpanel{border-radius:10px!important}
+#s-docs .dcard,#s-questions .qi,#s-declare .card{border-radius:14px!important}
+#fbBox{border-radius:16px 16px 0 0!important}
+#fbFt{border-radius:0 0 16px 16px!important}
+#dn{width:min(560px,calc(100% - 48px))!important;max-width:560px!important}
+}
+@media(min-width:1024px){#s-docs #dbd .dh,#s-docs #dbd .dnote{position:relative!important;top:auto!important}}
+@media(min-width:1024px){#dnT{font-weight:500!important}}
+@media(min-width:1024px){#s-questions .qhd.rv small{color:var(--mute)!important}}
 /* ================= DESKTOP (1024px and wider) ================= */
 .dtitle,.hstep{display:none}
 @media(min-width:1024px){
@@ -1334,7 +1435,7 @@ button.hs:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 .app.hasstep .hd{min-height:68px;padding-top:4px;padding-bottom:4px}
 .app.hasstep .hstep{display:flex;align-items:flex-start;justify-content:center;gap:0;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:auto;z-index:2}
 .app.hasstep .hd .bar{display:none}
-.app.hasstep .hd .ht{visibility:hidden}
+
 .hs{flex:none;display:flex;flex-direction:column;align-items:center;gap:6px;min-width:84px;padding:0 6px;text-align:center}
 .hc{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:600;border:1.5px solid #C3CEDF;color:#7C8AA5;background:#fff}
 .hc svg{width:14px;height:14px}
@@ -1950,7 +2051,7 @@ const ENTER={docs:startDocs,
   chat(){if(S.stream&&ANDR){S.stream.getAudioTracks().forEach(x=>{x.stop();try{S.stream.removeTrack(x)}catch(e){}});if(!S.stream.getVideoTracks().some(t=>t.readyState==='live')){S.stream.getTracks().forEach(x=>x.stop());S.stream=null}}S.autoBlocked=false;S.micPerm='';S.muted=false;S.srRestarts=[];runChat();S.micP=askMic()},
   welcome(){$('#wHi').textContent='Hi, '+(S.f.name||'there');$$('.lg,.lg2').forEach(b=>b.classList.remove('sel'))},
   selfie:startSelfie,
-  questions(){if(!Q.length)buildQ();S.review=false;renderQ();$('#qbd').scrollTop=0},
+  questions(){try{const f=S.f||{};$('#qPh').src=S.photo||AVURL;$('#qcN').textContent=f.name||'-';$('#qcM').textContent=maskMob(f.mob);$('#qcE').textContent=maskMail(f.mail)}catch(e){}if(!Q.length)buildQ();S.review=false;renderQ();$('#qbd').scrollTop=0},
   declare:startDeclare,
   done(){const fail=S.result==='fail';$('#s-done').classList.toggle('fail',fail);$('#dnB').innerHTML=fail?BADGE_FAIL:BADGE_OK;
     $('#dnT').textContent=fail?'Your verification could not be completed.':'Your verification is successfully completed.';
