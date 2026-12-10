@@ -456,7 +456,7 @@ main{position:relative;flex:1;overflow:hidden}
           <div class="f"><label for="vMode">Mode <em>*</em></label><select id="vMode"><option>Self verification</option><option>Agent verification</option><option>AI agent verification</option></select></div>
           <div class="f"><label for="vType">Type <em>*</em></label><select id="vType"><option>VBVC</option><option>Video PIVC</option><option>Document Verification</option><option>Shop Verification (LAP)</option></select></div>
           <div class="f full"><label for="vCc">Call centre <em>*</em></label><select id="vCc"><option>Aditya Birla</option><option>Mumbai, West</option><option>Gurugram, North</option><option>Chennai, South</option></select></div>
-          <div class="f full vvis" id="vVisW"><label class="vsw" for="vVisit"><span class="vst"><b>Physical visit</b><small><span class="vsl">Record the conversation and get AI follow-up questions while filling the questionnaire</span><span class="vss">Record the visit, get AI follow-ups</span></small></span><input type="checkbox" id="vVisit" role="switch"><i class="tg" aria-hidden="true"></i></label></div>
+          <div class="f full vvis" id="vVisW"><label class="vsw" for="vVisit"><span class="vst"><b>Physical visit</b><small><span class="vsl">Record the conversation and get AI follow-up questions while filling the questionnaire</span><span class="vss">Turn on if you're with the customer</span></small></span><input type="checkbox" id="vVisit" role="switch"><i class="tg" aria-hidden="true"></i></label></div>
         </div>
       </div>
       <div class="card"><h3>Personal details</h3>
@@ -2113,6 +2113,15 @@ button.hs:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 }
 #s-shop .ddb{background:#fff}
 @media(min-width:1024px){#s-shop .ddb{height:44px}}
+#vVisW[hidden]{display:none!important}
+/* r91 iOS: size sheets to the visible viewport */
+#ovAq{height:100%;height:100dvh}
+#ovAq .aqsh{max-height:min(720px,92vh)!important;max-height:min(720px,calc(100dvh - 24px))!important}
+@media(max-width:759px){
+  #ovAq .aqsh{max-height:92vh!important;max-height:calc(100dvh - 12px)!important}
+  #ovAq .aqbody{min-height:0!important}
+  .ov .sh{max-height:calc(100dvh - 12px)}
+}
 /* ================= DESKTOP (1024px and wider) ================= */
 .dtitle,.hstep{display:none}
 @media(min-width:1024px){
@@ -2277,7 +2286,7 @@ function syncSend(){setTimeout(()=>{const a=document.querySelector('#sendB'),b=d
 const typeOf=()=>/Document/.test($('#vType').value)?'doc':/Shop/.test($('#vType').value)?'shop':'vid';
 const agentOf=()=>/^Agent/.test($('#vMode').value);
 function afterFace(){go(S.vtype==='doc'?'docs':S.vtype==='shop'?'shop':S.mode==='ai'?'chat':'questions')}
-function readForm(){S.mode=modeOf();S.vtype=typeOf();S.capBy=agentOf()?'agent':'customer';S.visit=agentOf()&&S.vtype==='vid';const g=id=>$('#'+id).value.trim();S.biz={name:g('bName'),type:$('#bType').value,loan:g('bLoan'),addr:g('bAddr'),pin:g('bPin')};S.f={name:g('pName'),first:g('pName').split(' ')[0],mob:g('pMob'),mail:g('pMail'),plan:g('oPlan'),sum:g('oSum'),prem:g('oPrem'),ppt:g('oPpt'),term:g('oTerm')}}
+function readForm(){S.mode=modeOf();S.vtype=typeOf();S.capBy=agentOf()?'agent':'customer';S.visit=S.vtype==='vid'&&S.mode==='self'&&(agentOf()||!!($('#vVisit')&&$('#vVisit').checked));const g=id=>$('#'+id).value.trim();S.biz={name:g('bName'),type:$('#bType').value,loan:g('bLoan'),addr:g('bAddr'),pin:g('bPin')};S.f={name:g('pName'),first:g('pName').split(' ')[0],mob:g('pMob'),mail:g('pMail'),plan:g('oPlan'),sum:g('oSum'),prem:g('oPrem'),ppt:g('oPpt'),term:g('oTerm')}}
 
 /* ---------- camera ---------- */
 const camOk=(st,audio)=>!!st&&st.active&&st.getVideoTracks().some(t=>t.readyState==='live'&&!t.muted)&&(!audio||st.getAudioTracks().some(t=>t.readyState==='live'));
@@ -2829,7 +2838,7 @@ function enhanceSelects(){$$('#form select,#sType').forEach(sel=>{if(sel.dataset
 document.addEventListener('click',e=>{if(!e.target.closest('.dd'))closeDD()});
 
 /* ===== r77 physical visit: recording + AI additional-questions step ===== */
-function visSync(){const w=$('#vVisW');if(!w)return;w.hidden=true;$('#vVisit').closest('.vsw').classList.toggle('on',$('#vVisit').checked)}
+function visSync(){const w=$('#vVisW');if(!w)return;w.hidden=!(modeOf()==='self'&&!agentOf()&&typeOf()==='vid');$('#vVisit').closest('.vsw').classList.toggle('on',$('#vVisit').checked)}
 $('#vMode').addEventListener('change',visSync);$('#vType').addEventListener('change',visSync);
 $('#vVisit').addEventListener('change',()=>{visSync();if($('#vVisit').checked)toast('Physical visit on')});
 visSync();
